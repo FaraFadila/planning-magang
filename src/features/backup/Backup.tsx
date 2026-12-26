@@ -47,7 +47,7 @@ export default function Backup({ compact = false }: { compact?: boolean }) {
     setMsg({ ok: true, text: 'Data dari backup sudah dipulihkan.' })
   }
 
-  const count = pending ? pending.data.tasks.length + pending.data.meetings.length + pending.data.logs.length + pending.data.notes.length : 0
+  const count = pending ? pending.data.tasks.length + pending.data.meetings.length + pending.data.logs.length + pending.data.notes.length + pending.data.water.length + pending.data.moods.length : 0
 
   return (
     <div className={compact ? 'text-sm' : ''}>

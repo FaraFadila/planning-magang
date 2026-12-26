@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useData } from '../../store/DataContext'
 import { Segmented } from './TaskForm'
 import { isForToday, sortTasks } from './logic'
-import { QuickAdd, TaskListView } from './TaskList'
+import { AddTask, TaskListView } from './TaskList'
 
 export function TodayTasksCard() {
   const { tasks } = useData()
@@ -14,8 +14,8 @@ export function TodayTasksCard() {
         <h2 id="today-h" className="text-[19px]">Tugas hari ini</h2>
         {today.length > 0 && <span className="text-sm font-bold text-soft">{done} dari {today.length} selesai</span>}
       </div>
-      <TaskListView tasks={today} empty="Belum ada tugas untuk hari ini. Tambahkan di bawah, ya." />
-      <QuickAdd />
+      <TaskListView tasks={today} empty={'Belum ada tugas untuk hari ini. Klik "Tambah tugas" di bawah, ya.'} />
+      <AddTask />
     </section>
   )
 }
@@ -42,7 +42,7 @@ export default function TasksPage() {
           </p>
         )}
         <TaskListView tasks={list} empty={tab === 'hari' ? 'Belum ada tugas untuk hari ini.' : 'Belum ada tugas sama sekali.'} />
-        <QuickAdd />
+        <AddTask showsAll={tab === 'semua'} onShowAll={() => setTab('semua')} />
       </section>
     </div>
   )

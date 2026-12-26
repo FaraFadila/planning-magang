@@ -1,0 +1,41 @@
+/*
+ * CSS stiker & animasi mood, disalin dari mood-opsi-lain.html (opsi C. Stiker).
+ * Perubahan hanya pada nama selector supaya tidak bentrok dengan bagian lain aplikasi:
+ *   label/input  -> .mood-picker label / .mood-picker input
+ *   .card        -> .mood-card   (".card" sudah dipakai kartu lain di aplikasi)
+ *   .moods       -> .mood-picker .moods
+ * Nilai, durasi, dan keyframes animasi tidak diubah.
+ * Animasi hanya jalan pada mood yang sedang dipilih (:checked).
+ */
+.mood-picker .moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.mood-picker label{cursor:pointer;position:relative}.mood-picker input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.mood-card{display:block;text-align:center;padding:12px 6px 12px;border-radius:22px;border:2.5px solid transparent;transition:background .2s}
+.mood-card svg{display:block;width:100%;max-width:116px;margin:0 auto 6px;overflow:visible;transform:scale(.84);transform-origin:50% 90%;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.mood-picker label:hover .mood-card{background:#fff6ef}.mood-picker label:hover svg{transform:scale(.92)}
+.mood-picker input:checked+.mood-card{background:#fff;border-color:#e3a9a5}.mood-picker input:checked+.mood-card svg{transform:scale(1)}
+.mood-picker input:focus-visible+.mood-card{outline:3px solid #b8436a;outline-offset:2px}
+.cat{transform-origin:60px 98px}.fx,.fx2{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+:checked+.m1 .cat{animation:sob .5s ease-in-out infinite alternate}:checked+.m1 .fx{animation:fall 1.4s ease-in infinite}
+:checked+.m2 .cat{animation:sway 2.4s ease-in-out infinite alternate}:checked+.m2 .fx{animation:fall 2s ease-in infinite}
+:checked+.m3 .cat{animation:breathe 1.6s ease-in-out infinite alternate}
+:checked+.m4 .cat,:checked+.m4 .fx2{animation:breathe .8s ease-in-out infinite alternate}
+:checked+.m5 .cat{animation:hop .38s ease-in-out infinite alternate}:checked+.m5 .fx{animation:beat .5s ease-in-out infinite alternate}}
+@keyframes sob{to{transform:scale(1.015,.975)}}@keyframes fall{0%{transform:translateY(-2px);opacity:0}25%{opacity:1}100%{transform:translateY(9px);opacity:0}}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2.5deg)}}@keyframes breathe{to{transform:scale(1.02,.965)}}
+@keyframes hop{to{transform:translateY(-5px)}}@keyframes beat{to{transform:scale(1.12)}}
+@media(max-width:520px){.mood-picker .moods{gap:2px}.mood-card{padding:8px 1px;border-radius:16px;font-size:13px}}
+
+.stk{filter:drop-shadow(2.500px 0 0 #fff) drop-shadow(-2.500px 0 0 #fff) drop-shadow(0 2.500px 0 #fff) drop-shadow(0 -2.500px 0 #fff) drop-shadow(0 2px 2px #8c666055)}
+.mood-picker input:checked+.mood-card{background:#ffd9d3}
+
+/* Ikon kecil di rekap mingguan (tanpa animasi, karena tidak sedang dipilih). */
+.mood-mini svg{display:block;width:100%;height:100%;overflow:visible}
+
+/*
+ * Tanpa kotak latar: tidak ada kotak pink saat dipilih dan tidak ada kotak bening saat kursor lewat.
+ * Yang tersisa hanya efek stiker membesar ("pop up") dari file asli:
+ *   kursor lewat -> scale(.92), dipilih -> scale(1) + animasi.
+ */
+.mood-picker label:hover .mood-card,
+.mood-picker input:checked+.mood-card{background:transparent;border-color:transparent}

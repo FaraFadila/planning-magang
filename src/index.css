@@ -30,6 +30,12 @@
   --color-butter-line: #ecd58c;
   --color-pinknote: #fbd9e1;
   --color-pinknote-line: #eeb3c0;
+  --color-peach: #ffeadb;
+  --color-peach-line: #f2c4a3;
+  --color-peach-ink: #7a4a2c;
+  --color-lilac: #eee8fb;
+  --color-lilac-line: #cbbcef;
+  --color-lilac-ink: #574878;
 }
 
 @layer base {

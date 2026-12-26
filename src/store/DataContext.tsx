@@ -13,7 +13,7 @@ interface DataApi extends State {
   reload(): Promise<void>
 }
 
-const empty: State = { tasks: [], meetings: [], logs: [], notes: [], settings: DEFAULT_SETTINGS }
+const empty: State = { tasks: [], meetings: [], logs: [], notes: [], water: [], moods: [], settings: DEFAULT_SETTINGS }
 const Ctx = createContext<DataApi | null>(null)
 
 export function DataProvider({ children }: { children: ReactNode }) {
@@ -21,14 +21,16 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
 
   const reload = useCallback(async () => {
-    const [tasks, meetings, logs, notes, settings] = await Promise.all([
+    const [tasks, meetings, logs, notes, water, moods, settings] = await Promise.all([
       storage.list('tasks'),
       storage.list('meetings'),
       storage.list('logs'),
       storage.list('notes'),
+      storage.list('water'),
+      storage.list('moods'),
       storage.getSettings(),
     ])
-    setState({ tasks, meetings, logs, notes, settings })
+    setState({ tasks, meetings, logs, notes, water, moods, settings })
     setReady(true)
   }, [])
 

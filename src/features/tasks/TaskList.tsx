@@ -1,39 +1,61 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import Icon from '../../components/Icon'
 import Modal from '../../components/Modal'
-import { formatTime, newId, relativeDay } from '../../lib/dates'
+import { formatTime, newId, relativeDay, todayKey } from '../../lib/dates'
+import { hrefOf } from '../../lib/router'
 import type { Priority, Task } from '../../storage/types'
 import { useData } from '../../store/DataContext'
 import { celebrate } from '../garden/events'
-import { isOverdue, PRIORITY_LABEL, withStatus } from './logic'
+import { isForToday, isOverdue, PRIORITY_LABEL, withStatus } from './logic'
 import TaskForm from './TaskForm'
 
-/** Checkbox berbentuk bunga sakura (dari demo). */
-function FlowerCheck({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+/** Ikon kucing yang sama dengan ikon tab (public/favicon.svg). */
+const CAT_ICON = `${import.meta.env.BASE_URL}favicon.svg`
+
+/** Checkbox berbentuk kucing (selalu berwarna). Saat selesai, muncul tanda centang hijau di pojok. */
+function CatCheck({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="relative flex size-11 shrink-0 cursor-pointer items-center justify-center">
       <input type="checkbox" className="peer absolute inset-0 m-0 cursor-pointer opacity-0" checked={checked} onChange={(e) => onChange(e.target.checked)} aria-label={label} />
-      <svg viewBox="0 0 28 28" className="size-7 rounded-full transition-transform peer-checked:scale-110 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-rose" aria-hidden="true">
-        {[0, 72, 144, 216, 288].map((a) => (
-          <ellipse key={a} cx="14" cy="7.6" rx="4.7" ry="5.8" transform={`rotate(${a} 14 14)`} className={checked ? 'fill-sakura stroke-[#cf6f88]' : 'fill-white stroke-[#d79aa7]'} strokeWidth="1.6" />
-        ))}
-        <circle cx="14" cy="14" r="3.4" className={checked ? 'fill-[#ffe08a] stroke-[#d9a53c]' : 'fill-white stroke-[#d79aa7]'} strokeWidth="1.4" />
-      </svg>
+      <span className="relative rounded-full transition-transform peer-checked:scale-110 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-rose">
+        <img src={CAT_ICON} alt="" className="size-8" draggable={false} />
+        {checked && (
+          <span className="pop-in absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full border-2 border-paper bg-leaf text-white" aria-hidden="true">
+            <Icon name="check" className="size-2.5" />
+          </span>
+        )}
+      </span>
     </label>
   )
 }
 
-const PRIORITY_STYLE: Record<Priority, string> = {
-  tinggi: 'text-rose font-extrabold',
-  sedang: 'text-[#8a6a1f] font-bold',
-  rendah: 'text-soft font-bold',
+const chip = 'inline-flex items-center gap-1 rounded-full border px-2 py-px text-xs font-extrabold'
+const PRIORITY_CHIP: Record<Priority, string> = {
+  tinggi: 'border-rose/40 bg-[#fde3ea] text-rose',
+  sedang: 'border-[#e6cf8a] bg-butter text-[#7a5b12]',
+  rendah: 'border-leaf-line bg-leaf-bg text-leaf',
+}
+
+/** Label deadline yang jelas: "Deadline Besok, 15.00" — merah kalau terlambat, kuning kalau hari ini. */
+function DeadlineChip({ task }: { task: Task }) {
+  if (!task.deadline) return null
+  const late = isOverdue(task)
+  const today = task.deadline === todayKey()
+  const tone = late ? 'border-rose bg-rose text-white' : today ? 'border-[#e6b54a] bg-[#fff1bf] text-[#7a5b12]' : 'border-line bg-white text-soft'
+  return (
+    <span className={`${chip} ${tone}`}>
+      <Icon name="clock" className="size-3.5" />
+      {late ? 'Terlambat · ' : 'Deadline '}
+      {relativeDay(task.deadline)}
+      {task.deadlineTime && `, ${formatTime(task.deadlineTime)}`}
+    </span>
+  )
 }
 
 export function TaskRow({ task }: { task: Task }) {
   const { put, remove } = useData()
   const [editing, setEditing] = useState(false)
   const done = task.status === 'selesai'
-  const late = isOverdue(task)
 
   const toggle = (v: boolean) => {
     put('tasks', withStatus(task, v ? 'selesai' : 'belum'))
@@ -41,27 +63,24 @@ export function TaskRow({ task }: { task: Task }) {
   }
 
   return (
-    <li className="pop-in flex items-center gap-1 border-b-[1.5px] border-dashed border-dash last:border-0">
-      <FlowerCheck checked={done} onChange={toggle} label={`Tandai "${task.title}" selesai`} />
-      <button type="button" onClick={() => setEditing(true)} className="flex min-h-[52px] min-w-0 flex-1 flex-col justify-center rounded-lg py-1.5 pl-1 text-left hover:bg-blush/50">
+    <li className="pop-in flex items-start gap-1 border-b-[1.5px] border-dashed border-dash py-1 last:border-0">
+      <CatCheck checked={done} onChange={toggle} label={`Tandai "${task.title}" selesai`} />
+      <button type="button" onClick={() => setEditing(true)} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-1 rounded-lg py-1.5 pl-1 text-left hover:bg-blush/50" aria-label={`Buka detail "${task.title}"`}>
         <span className={`font-bold break-words ${done ? 'text-soft line-through' : ''}`}>{task.title}</span>
-        <span className="flex flex-wrap gap-x-2 text-sm text-soft">
-          {task.priority !== 'sedang' && !done && <span className={PRIORITY_STYLE[task.priority]}>{PRIORITY_LABEL[task.priority]}</span>}
-          {task.status === 'dikerjakan' && <span className="font-bold text-lake-ink">• Dikerjakan</span>}
-          {task.deadline && (
-            <span className={late ? 'font-extrabold text-rose' : ''}>
-              {late ? 'Lewat: ' : ''}
-              {relativeDay(task.deadline)}
-              {task.deadlineTime && ` ${formatTime(task.deadlineTime)}`}
-            </span>
-          )}
-        </span>
+        {task.detail && <span className={`line-clamp-1 text-sm break-words ${done ? 'text-soft/70' : 'text-soft'}`}>📝 {task.detail}</span>}
+        {!done && (
+          <span className="flex flex-wrap gap-1.5">
+            <DeadlineChip task={task} />
+            <span className={`${chip} ${PRIORITY_CHIP[task.priority]}`}>{PRIORITY_LABEL[task.priority]}</span>
+            {task.status === 'dikerjakan' && <span className={`${chip} border-lake-line bg-lake text-lake-ink`}>Sedang dikerjakan</span>}
+          </span>
+        )}
       </button>
-      <button type="button" className="icon-btn" onClick={() => setEditing(true)} aria-label={`Edit "${task.title}"`}>
+      <button type="button" className="icon-btn mt-0.5" onClick={() => setEditing(true)} aria-label={`Edit "${task.title}"`}>
         <Icon name="edit" />
       </button>
       {editing && (
-        <Modal title="Edit tugas" onClose={() => setEditing(false)}>
+        <Modal title="Detail tugas" onClose={() => setEditing(false)}>
           <TaskForm
             task={task}
             onSave={(t) => {
@@ -78,56 +97,48 @@ export function TaskRow({ task }: { task: Task }) {
   )
 }
 
-/** Form cepat: ketik nama tugas lalu Enter. Prioritas & deadline bisa diatur lewat "Atur detail". */
-export function QuickAdd({ defaultDeadline }: { defaultDeadline?: string }) {
+/** Tombol besar "+ Tambah tugas" yang membuka form lengkap (nama, detail, deadline, prioritas). */
+export function AddTask({ showsAll = false, onShowAll }: { showsAll?: boolean; onShowAll?: () => void }) {
   const { put } = useData()
-  const [title, setTitle] = useState('')
-  const [more, setMore] = useState(false)
-  const [priority, setPriority] = useState<Priority>('sedang')
-  const [deadline, setDeadline] = useState(defaultDeadline ?? '')
-  const [time, setTime] = useState('')
+  const [open, setOpen] = useState<Task | null>(null)
+  const [msg, setMsg] = useState('')
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const t = title.trim()
-    if (!t) return
-    put('tasks', {
-      id: newId(),
-      title: t,
-      priority,
-      deadline: deadline || undefined,
-      deadlineTime: deadline && time ? time : undefined,
-      status: 'belum',
-      createdAt: new Date().toISOString(),
-    })
-    setTitle('')
-    setPriority('sedang')
-    setTime('')
+  const start = () => {
+    setMsg('')
+    setOpen({ id: newId(), title: '', priority: 'sedang', status: 'belum', createdAt: '' })
   }
 
   return (
-    <form onSubmit={submit} className="mt-3.5">
-      <div className="flex gap-2">
-        <input className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tulis tugas baru" aria-label="Tugas baru" autoComplete="off" />
-        <button className="btn">Tambah</button>
-      </div>
-      <button type="button" className="mt-1 min-h-9 text-sm font-bold text-soft underline-offset-2 hover:underline" onClick={() => setMore((v) => !v)} aria-expanded={more}>
-        {more ? 'Sembunyikan detail' : 'Atur prioritas & deadline'}
+    <div className="mt-3">
+      <button type="button" className="btn w-full" onClick={start}>
+        <Icon name="plus" /> Tambah tugas
       </button>
-      {more && (
-        <div className="pop-in mt-1 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
-          <select className="field" value={priority} onChange={(e) => setPriority(e.target.value as Priority)} aria-label="Prioritas">
-            <option value="rendah">Prioritas: Santai</option>
-            <option value="sedang">Prioritas: Sedang</option>
-            <option value="tinggi">Prioritas: Penting</option>
-          </select>
-          <div className="grid grid-cols-2 gap-2 sm:contents">
-            <input type="date" className="field" value={deadline} onChange={(e) => setDeadline(e.target.value)} aria-label="Tanggal deadline" />
-            <input type="time" className="field disabled:opacity-50" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Jam deadline" disabled={!deadline} />
-          </div>
-        </div>
+      {msg && (
+        <p role="status" className="pop-in mt-2 text-sm font-bold text-leaf">
+          {msg}{' '}
+          {onShowAll ? (
+            <button type="button" className="underline" onClick={onShowAll}>Lihat semua tugas</button>
+          ) : (
+            <a href={hrefOf('tugas')} className="underline">Lihat semua tugas</a>
+          )}
+        </p>
       )}
-    </form>
+      {open && (
+        <Modal title="Tambah tugas" onClose={() => setOpen(null)}>
+          <TaskForm
+            task={open}
+            isNew
+            onSave={(t) => {
+              const task = { ...t, createdAt: new Date().toISOString() }
+              put('tasks', task)
+              setOpen(null)
+              // Tugas dengan deadline nanti tidak tampil di "Tugas hari ini", jadi beri tahu tersimpan di mana.
+              setMsg(!showsAll && !isForToday(task) ? `"${task.title}" tersimpan dengan deadline ${relativeDay(task.deadline!)}. Tugas ini muncul di sini saat harinya tiba.` : '')
+            }}
+          />
+        </Modal>
+      )}
+    </div>
   )
 }
 

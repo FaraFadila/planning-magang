@@ -7,6 +7,8 @@ export type TaskStatus = 'belum' | 'dikerjakan' | 'selesai'
 export interface Task {
   id: string
   title: string
+  /** Detail/keterangan tugas (opsional). */
+  detail?: string
   priority: Priority
   /** Tanggal deadline, format YYYY-MM-DD. Kosong = tanpa deadline. */
   deadline?: string
@@ -46,6 +48,25 @@ export interface Note {
   updatedAt: string
 }
 
+/** Jumlah gelas air dalam satu hari. id = tanggal (YYYY-MM-DD), jadi satu catatan per hari. */
+export interface WaterDay {
+  id: string
+  glasses: number
+}
+
+/** Mood satu hari (1 = buruk ... 5 = senang). id = tanggal (YYYY-MM-DD). */
+export interface MoodEntry {
+  id: string
+  rating: 1 | 2 | 3 | 4 | 5
+  note?: string
+}
+
+export interface PrayerCity {
+  name: string
+  lat: number
+  lng: number
+}
+
 /** Jam kerja satu hari. null = libur. */
 export type WorkDay = { start: string; end: string } | null
 
@@ -54,6 +75,10 @@ export interface Settings {
   workHours: WorkDay[]
   /** Tanggal mulai magang, untuk menghitung "Minggu ke-N". */
   startDate: string
+  /** Target minum air per hari (gelas). */
+  waterTarget: number
+  /** Kota untuk menghitung jadwal sholat. */
+  prayerCity: PrayerCity
 }
 
 export interface Collections {
@@ -61,12 +86,16 @@ export interface Collections {
   meetings: Meeting
   logs: LogEntry
   notes: Note
+  water: WaterDay
+  moods: MoodEntry
 }
 export type CollectionName = keyof Collections
 
 export const DEFAULT_SETTINGS: Settings = {
   workHours: [null, null, null, null, null, { start: '08:00', end: '17:00' }, null],
   startDate: '2027-01-04',
+  waterTarget: 8,
+  prayerCity: { name: 'Surabaya', lat: -7.2575, lng: 112.7521 },
 }
 
 /** Isi file backup (export/import). */

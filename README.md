@@ -1,6 +1,6 @@
-# Planner Magang 🌸
+# Fara's planner 🐱
 
-Daily planner pribadi untuk magang: tugas, jadwal, log magang, catatan, dan taman sakura yang tumbuh tiap tugas selesai.
+Daily planner pribadi untuk magang: tugas (dengan detail & deadline), jadwal, log magang dengan rekap mingguan, catatan, minum air, mood harian, jadwal & pengingat sholat, dan taman sakura yang tumbuh tiap tugas selesai.
 
 ## Cara menjalankan
 

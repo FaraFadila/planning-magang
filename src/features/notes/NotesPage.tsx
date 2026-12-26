@@ -91,7 +91,7 @@ export function PinnedNotesCard() {
       <div className="mb-2 flex items-center justify-between gap-3 px-1">
         <h2 id="pinned-h" className="text-[19px]">Catatan</h2>
         <span className="flex items-center gap-1">
-          <a href={hrefOf('catatan')} className="px-2 py-2 text-sm font-bold text-soft hover:underline">Lihat semua</a>
+          <a href={hrefOf('catatan')} className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-soft hover:underline">Lihat semua</a>
           <button type="button" className="icon-btn" onClick={openNew} aria-label="Catatan baru"><Icon name="plus" /></button>
         </span>
       </div>
