@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@font-face { font-family: Mali; font-weight: 600; font-display: swap; src: url(./assets/fonts/mali.woff2) format("woff2"); }
+@font-face { font-family: Nunito; font-weight: 200 1000; font-display: swap; src: url(./assets/fonts/nunito.woff2) format("woff2"); }
+
+/* Warna & font diambil dari planner-kucing-demo.html */
+@theme {
+  --breakpoint-md: 51.25rem; /* 820px, sama seperti demo */
+  --font-sans: Nunito, system-ui, sans-serif;
+  --font-display: Mali, cursive;
+
+  --color-page: #fdeaee;
+  --color-paper: #fffafa;
+  --color-ink: #54383f;
+  --color-soft: #7a5862;
+  --color-line: #e3b9bf;
+  --color-dash: #f0d3d8;
+  --color-sakura: #f6b3c3;
+  --color-blush: #fbdbe2;
+  --color-rose: #b8436a;
+  --color-rose-dark: #9f3458;
+  --color-leaf: #4b7638;
+  --color-leaf-dark: #3a5f2a;
+  --color-leaf-bg: #e2f1cf;
+  --color-leaf-line: #bddb9d;
+  --color-lake: #d9eff9;
+  --color-lake-line: #a9d3e6;
+  --color-lake-ink: #4d6671;
+  --color-butter: #fff1bf;
+  --color-butter-line: #ecd58c;
+  --color-pinknote: #fbd9e1;
+  --color-pinknote-line: #eeb3c0;
+}
+
+@layer base {
+  body { @apply bg-page text-ink font-sans; font-weight: 500; font-size: 15px; line-height: 1.5; }
+  h1, h2, h3 { @apply font-display; font-weight: 600; line-height: 1.25; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-rose); outline-offset: 2px; }
+  ::placeholder { color: #8d6a72; opacity: 1; }
+  /* Di HP, font input minimal 16px supaya Safari tidak zoom otomatis */
+  @media (max-width: 820px) { input, textarea, select { font-size: 16px !important; } }
+}
+
+@layer components {
+  .field {
+    @apply w-full min-w-0 rounded-xl border-2 border-line bg-white px-3 py-2;
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose px-4 font-extrabold whitespace-nowrap text-white transition-colors hover:bg-rose-dark disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-line bg-white/70 px-4 font-bold whitespace-nowrap transition-colors hover:bg-blush;
+  }
+  .icon-btn {
+    @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-soft transition-colors hover:bg-blush hover:text-ink;
+  }
+  .label { @apply mb-1 block text-sm font-extrabold; }
+  .card { @apply rounded-[18px] border-2 p-4 md:px-5; }
+}
+
+/* Animasi ringan saat item muncul */
+@keyframes pop-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.pop-in { animation: pop-in .22s ease-out; }
+@media (prefers-reduced-motion: reduce) { .pop-in { animation: none; } * { transition: none !important; } }
