@@ -33,6 +33,18 @@ export function formatLong(k: string): string {
   const d = fromKey(k)
   return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`
 }
+/** "Rabu, 23 Desember" (tanpa tahun) */
+export function formatDayMonth(k: string): string {
+  const d = fromKey(k)
+  return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`
+}
+/** Rentang minggu: "21 – 27 Desember 2026" atau "28 Desember 2026 – 3 Januari 2027" */
+export function formatRange(a: string, b: string): string {
+  const x = fromKey(a), y = fromKey(b)
+  if (x.getFullYear() !== y.getFullYear()) return `${x.getDate()} ${MONTHS[x.getMonth()]} ${x.getFullYear()} – ${y.getDate()} ${MONTHS[y.getMonth()]} ${y.getFullYear()}`
+  if (x.getMonth() !== y.getMonth()) return `${x.getDate()} ${MONTHS[x.getMonth()]} – ${y.getDate()} ${MONTHS[y.getMonth()]} ${y.getFullYear()}`
+  return `${x.getDate()} – ${y.getDate()} ${MONTHS[y.getMonth()]} ${y.getFullYear()}`
+}
 /** "8 Jan" */
 export function formatShort(k: string): string {
   const d = fromKey(k)
@@ -61,8 +73,14 @@ export function mondayOfWeek(n: number, startKey: string): string {
   return addDays(mondayOf(startKey), (n - 1) * 7)
 }
 
+/** Bagian hari: pagi 00.00–11.59, siang 12.00–14.59, sore 15.00–17.59, malam 18.00–23.59. */
+export type DayPart = 'pagi' | 'siang' | 'sore' | 'malam'
+export function dayPart(h = new Date().getHours()): DayPart {
+  return h < 12 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam'
+}
+
 export function greeting(h = new Date().getHours()): string {
-  return 'Selamat ' + (h < 4 || h >= 18 ? 'malam' : h < 11 ? 'pagi' : h < 15 ? 'siang' : 'sore') + '!'
+  return `Selamat ${dayPart(h)}!`
 }
 
 export const newId = () => crypto.randomUUID()

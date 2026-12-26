@@ -39,3 +39,8 @@
  */
 .mood-picker label:hover .mood-card,
 .mood-picker input:checked+.mood-card{background:transparent;border-color:transparent}
+
+/* Mood sudah disimpan: terkunci (klik "Edit" untuk mengubah). Stiker terpilih tetap bergerak. */
+.mood-picker.locked label,.mood-picker.locked input{cursor:default}
+.mood-picker.locked label:hover svg{transform:scale(.84)}
+.mood-picker.locked label:hover input:checked+.mood-card svg{transform:scale(1)}

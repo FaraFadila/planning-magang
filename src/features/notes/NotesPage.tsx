@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react'
 import ConfirmDelete from '../../components/ConfirmDelete'
 import Icon from '../../components/Icon'
 import Modal from '../../components/Modal'
-import { hrefOf } from '../../lib/router'
-import { newId } from '../../lib/dates'
+import { formatShort, newId, toKey } from '../../lib/dates'
+import ScenePage from '../scene/ScenePage'
+import './catatan.css'
 import type { Note } from '../../storage/types'
 import { useData } from '../../store/DataContext'
 
@@ -28,7 +29,7 @@ function NoteForm({ note, onSave, onDelete }: { note: Note; onSave: (n: Note) =>
       </div>
       <label className="flex min-h-11 cursor-pointer items-center gap-2 font-bold">
         <input type="checkbox" className="size-5 accent-rose" checked={pinned} onChange={(e) => setPinned(e.target.checked)} />
-        Pin catatan ini (tampil paling atas & di Beranda)
+        Pin catatan ini (tampil paling atas)
       </label>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
         {onDelete ? <ConfirmDelete onConfirm={onDelete} /> : <span />}
@@ -51,7 +52,6 @@ function useNoteEditor() {
     </Modal>
   )
   return {
-    openNew: () => setEditing({ n: { id: newId(), title: '', body: '', pinned: false, updatedAt: '' }, isNew: true }),
     openEdit: (n: Note) => setEditing({ n, isNew: false }),
     modal,
   }
@@ -59,79 +59,91 @@ function useNoteEditor() {
 
 const sortNotes = (list: Note[]) => [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt))
 
+const TONES = ['kuning', 'pink', 'hijau', 'biru', 'ungu']
+const PAW = (
+  <svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="13.5" rx="4.6" ry="3.8" /><ellipse cx="3.9" cy="9" rx="1.9" ry="2.4" /><ellipse cx="7.8" cy="5.1" rx="1.9" ry="2.5" /><ellipse cx="12.2" cy="5.1" rx="1.9" ry="2.5" /><ellipse cx="16.1" cy="9" rx="1.9" ry="2.4" /></svg>
+)
+const dateOf = (iso: string) => (iso ? formatShort(toKey(new Date(iso))) : '')
+
+/** Kartu catatan berwarna. Tapak kucing pink = catatan di-pin. */
 function NoteCard({ note, i, onOpen }: { note: Note; i: number; onOpen: () => void }) {
   const { put } = useData()
-  const pink = i % 2 === 1
+  const name = note.title || 'tanpa judul'
   return (
-    <li className={`pop-in relative rounded-[4px_4px_16px_4px] border-[1.5px] ${pink ? 'border-pinknote-line bg-pinknote' : 'border-butter-line bg-butter'}`}>
-      <button type="button" onClick={onOpen} className="block w-full p-3.5 pr-12 text-left" aria-label={`Buka catatan ${note.title || 'tanpa judul'}`}>
-        {note.title && <b className="mb-0.5 block break-words">{note.title}</b>}
-        <span className="line-clamp-4 break-words whitespace-pre-wrap">{note.body}</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => put('notes', { ...note, pinned: !note.pinned })}
-        aria-pressed={note.pinned}
-        aria-label={note.pinned ? `Lepas pin ${note.title}` : `Pin ${note.title}`}
-        title={note.pinned ? 'Lepas pin' : 'Pin'}
-        className={`icon-btn absolute top-1 right-1 ${note.pinned ? 'text-rose' : 'text-soft/60'}`}
-      >
-        <Icon name="pin" className={`size-5 ${note.pinned ? 'fill-current' : ''}`} />
-      </button>
+    <li className={`note ${TONES[i % TONES.length]} ${note.pinned ? 'pinned' : ''}`}>
+      <div className="note-head">
+        <h3>{note.title || <span className="untitled">Tanpa judul</span>}</h3>
+        <button
+          type="button"
+          className="paw-pin"
+          onClick={() => put('notes', { ...note, pinned: !note.pinned })}
+          aria-pressed={note.pinned}
+          aria-label={note.pinned ? `Lepas pin ${name}` : `Pin ${name}`}
+          title={note.pinned ? 'Lepas pin' : 'Pin'}
+        >
+          {PAW}
+        </button>
+      </div>
+      <button type="button" className="note-body" onClick={onOpen} aria-label={`Buka catatan ${name}`}>{note.body}</button>
+      <div className="note-foot">
+        <span>{dateOf(note.updatedAt)}</span>
+        <button type="button" className="note-edit" onClick={onOpen} aria-label={`Edit catatan ${name}`}><Icon name="edit" /></button>
+      </div>
     </li>
   )
 }
 
-export function PinnedNotesCard() {
-  const { notes } = useData()
-  const { openNew, openEdit, modal } = useNoteEditor()
-  const pinned = sortNotes(notes.filter((n) => n.pinned))
+/** Kartu putih pertama: tulis catatan cepat langsung di halaman. */
+function QuickNote() {
+  const { put } = useData()
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (!title.trim() && !body.trim()) return
+    put('notes', { id: newId(), title: title.trim(), body: body.trim(), pinned: false, updatedAt: new Date().toISOString() })
+    setTitle('')
+    setBody('')
+  }
   return (
-    <section aria-labelledby="pinned-h">
-      <div className="mb-2 flex items-center justify-between gap-3 px-1">
-        <h2 id="pinned-h" className="text-[19px]">Catatan</h2>
-        <span className="flex items-center gap-1">
-          <a href={hrefOf('catatan')} className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-soft hover:underline">Lihat semua</a>
-          <button type="button" className="icon-btn" onClick={openNew} aria-label="Catatan baru"><Icon name="plus" /></button>
-        </span>
-      </div>
-      {pinned.length === 0 ? (
-        <p className="px-1 text-soft">{notes.length ? 'Belum ada catatan yang di-pin.' : 'Belum ada catatan.'}</p>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3.5">
-          {pinned.slice(0, 4).map((n, i) => <NoteCard key={n.id} note={n} i={i} onOpen={() => openEdit(n)} />)}
-        </ul>
-      )}
-      {modal}
-    </section>
+    <li className="note quick">
+      <form onSubmit={submit}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Judul catatan" aria-label="Judul catatan baru" autoComplete="off" />
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="Tulis di sini" aria-label="Isi catatan baru" rows={4} />
+        <button className="pill" disabled={!title.trim() && !body.trim()}>Simpan</button>
+      </form>
+    </li>
   )
 }
 
 export default function NotesPage() {
   const { notes } = useData()
   const [q, setQ] = useState('')
-  const { openNew, openEdit, modal } = useNoteEditor()
+  const { openEdit, modal } = useNoteEditor()
   const words = q.toLowerCase().split(/\s+/).filter(Boolean)
   const shown = sortNotes(notes.filter((n) => words.every((w) => (n.title + ' ' + n.body).toLowerCase().includes(w))))
+  const pinned = notes.filter((n) => n.pinned).length
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="mt-2 mb-3 flex flex-wrap items-center justify-between gap-3 md:mt-1">
-        <h1 className="text-2xl md:text-[28px]">Catatan</h1>
-        <button type="button" className="btn" onClick={openNew}><Icon name="plus" /> Catatan baru</button>
-      </div>
-      <div className="relative mb-4 max-w-md">
-        <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-soft" />
-        <input type="search" className="field pl-10" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari catatan…" aria-label="Cari catatan" />
-      </div>
-      {shown.length === 0 ? (
-        <p className="text-soft">{q ? `Tidak ada catatan yang cocok dengan "${q}".` : 'Belum ada catatan. Klik "Catatan baru" untuk mulai.'}</p>
-      ) : (
-        <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    <ScenePage
+      className="catatan-page"
+      title="Catatan"
+      sub={notes.length ? `${notes.length} catatan${pinned ? `, ${pinned} di-pin` : ''}` : 'Belum ada catatan'}
+      actions={
+        <label className="hero-search">
+          <Icon name="search" />
+          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari catatan" aria-label="Cari catatan" />
+        </label>
+      }
+    >
+      <div className="scene-body">
+        <ul className="notes-grid">
+          <QuickNote />
           {shown.map((n, i) => <NoteCard key={n.id} note={n} i={i} onOpen={() => openEdit(n)} />)}
         </ul>
-      )}
+        {q && shown.length === 0 && <p className="notes-none">Tidak ada catatan yang cocok dengan "{q}".</p>}
+      </div>
       {modal}
-    </div>
+    </ScenePage>
   )
 }

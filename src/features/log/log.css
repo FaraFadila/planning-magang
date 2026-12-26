@@ -1,0 +1,60 @@
+/* Halaman Log magang (desain gambar "menu log magang") */
+.log-grid{display:grid;gap:16px;grid-template-columns:minmax(300px,.62fr) minmax(0,1.6fr);align-items:start}
+.log-side{display:grid;gap:16px}
+.log-side>*{pointer-events:auto}
+/* minggu ke */
+.scene .t-week{background:#5a479c;color:#fff}
+.scene .t-week .wk-nav{display:flex;gap:8px}
+.scene .t-week .wk-nav button{width:44px;height:44px;border:0;border-radius:50%;background:#7360b8;color:#fff;display:grid;place-items:center;cursor:pointer}
+.scene .t-week .wk-nav button:hover:not(:disabled){background:#8572c9}
+.scene .t-week .wk-nav button:disabled{opacity:.4;cursor:default}
+.scene .t-week .big{font-size:84px;font-weight:700;color:#ffd968;margin:6px 0 2px}
+.scene .t-week .wk-range{margin:0 0 10px;font-weight:700;color:#ece6ff}
+.scene .t-week .wk-days{list-style:none;margin:0 -8px;padding:0;display:grid;gap:2px}
+.scene .t-week .wk-days button{width:100%;display:flex;align-items:center;gap:10px;min-height:42px;padding:0 14px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.scene .t-week .wk-days button b{font-weight:800;min-width:30px}
+.scene .t-week .wk-days button:hover{background:#6a57ad}
+.scene .t-week .wk-days button.on{background:#fff;color:#4a2f3a}
+.scene .t-week .wk-days .paw{width:16px;height:16px;margin-left:auto;fill:#ff9db5}
+.scene .t-week .wk-days button.on .paw{fill:#b8436a}
+.scene .t-week .wk-copy{margin-top:12px}
+.scene .t-week .wk-copy .btn{background:#7360b8;width:100%;justify-content:center}
+.scene .t-week .wk-copy .btn:hover{background:#8572c9}
+/* mulai magang */
+.scene .t-start{background:#ffd8bf}
+.scene .t-start p{margin:4px 0 10px;font-size:14px;font-weight:600;color:#7a4a2c}
+.scene .t-start input{width:100%;border:0;background:#fff3ea;border-radius:99px;min-height:46px;padding:0 18px;font:inherit;font-weight:800;color:#4a2f3a}
+/* detail hari */
+.scene .t-day{background:#fff}
+.scene .t-day .head{margin-bottom:14px}
+.scene .t-day h2{font-size:clamp(20px,2vw,30px);font-weight:700}
+.scene .t-day h3{font:800 16px Nunito}
+.scene .day-actions{display:flex;align-items:center;gap:6px;flex:none}
+.scene .day-actions .btn{border-radius:99px}
+.scene .t-day .multi+.multi{margin-top:18px;padding-top:14px;border-top:1.5px dashed #ecd3d9}
+.scene .t-day .multi .head{margin-bottom:8px}
+.scene .day-none{padding:20px 0;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.scene .day-none p{margin:0;color:var(--soft);font-weight:700}
+.scene .lf-grid{display:grid;gap:12px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.scene .lf{border-radius:22px;padding:14px 18px 18px;grid-column:span 3;min-height:190px}
+.scene .lf.small{grid-column:span 2;min-height:0}
+.scene .lf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:800;color:#5c4048;margin:-6px -8px 4px 0}
+.scene .lf-val{font-size:16px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.scene .lf.small .lf-val{font:700 20px Unbounded,Nunito,sans-serif;letter-spacing:-.02em}
+.scene .lf .dash{color:#a08890}
+.scene .lf.g{background:#f6eef0}.scene .lf.peach{background:#ffd8bf}.scene .lf.blue{background:#d4ecfb}.scene .lf.green{background:#d6ecbf}.scene .lf.pink{background:#ffd3dd}
+@media(max-width:1099px){.log-grid{grid-template-columns:minmax(0,1fr)}.scene .t-week .wk-days{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+@media(max-width:819.98px){
+ .log-grid,.log-side{gap:12px}
+ .scene .t-week .big{font-size:64px}
+ .scene .t-week .wk-days{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scene .t-day .head{flex-wrap:wrap}
+ .scene .lf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .scene .lf{grid-column:1/-1;min-height:0}
+ .scene .lf.small{grid-column:span 1;padding:10px 14px 12px}
+ .scene .lf.small:first-child{grid-column:1/-1}
+ .scene .lf.small .lf-val{font-size:17px}
+ /* urutan di HP: minggu -> isi hari -> mulai magang */
+ .log-side{display:contents}
+ .scene .t-week{order:1}.scene .t-day{order:2}.scene .t-start{order:3}
+}

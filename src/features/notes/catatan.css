@@ -1,0 +1,32 @@
+/* Halaman Catatan (desain gambar "menu catatan") */
+.scene .hero-search{display:flex;align-items:center;gap:10px;width:min(320px,calc(100vw - 32px));height:46px;padding:0 18px;border-radius:99px;background:#fffaf8;box-shadow:0 4px 14px #5a2a3a1f;color:#4a2f3a;pointer-events:auto}
+.scene .hero-search svg{width:18px;height:18px;flex:none}
+.scene .hero-search input{flex:1;min-width:0;border:0;background:none;font:inherit;font-weight:600;color:inherit;outline:none}
+.scene .hero-search:focus-within{outline:3px solid #ffb7c8}
+.notes-grid{list-style:none;margin:0;padding:0;display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.scene .note{position:relative;display:flex;flex-direction:column;min-height:220px;padding:20px 22px 16px;border-radius:26px;color:#4a2f3a;animation:pop-in .3s ease-out}
+.scene .note.kuning{background:#ffe691}.scene .note.pink{background:#ffc6d3}.scene .note.hijau{background:#d3ecb8}.scene .note.biru{background:#cfe9fb}.scene .note.ungu{background:#ddd3f7}
+.scene .note-head{display:flex;align-items:flex-start;gap:8px}
+.scene .note h3{flex:1;min-width:0;margin:0;font:700 18px/1.2 Unbounded,Nunito,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.scene .note .untitled{opacity:.55}
+.scene .paw-pin{flex:none;width:40px;height:40px;margin:-8px -10px 0 0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer}
+.scene .paw-pin svg{width:20px;height:20px;fill:none;stroke:#4a2f3a;stroke-width:1.5}
+.scene .paw-pin[aria-pressed=true] svg{fill:#c9566f;stroke:#c9566f}
+.scene .paw-pin:hover{background:#ffffff66}
+.scene .note-body{flex:1;margin:6px 0 10px;padding:0;border:0;background:none;font:inherit;font-size:15.5px;font-weight:500;line-height:1.5;color:inherit;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;align-self:stretch}
+.scene .note-foot{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;opacity:.85}
+.scene .note-edit{width:40px;height:40px;margin:-6px -10px -6px 0;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:inherit;cursor:pointer}
+.scene .note-edit:hover{background:#ffffff66}
+.scene .note.quick{background:#fff}
+.scene .note.quick form{display:flex;flex-direction:column;flex:1;gap:6px}
+.scene .note.quick input,.scene .note.quick textarea{border:0;background:none;padding:0;color:inherit;outline:none;resize:none}
+.scene .note.quick input{font:700 18px Unbounded,Nunito,sans-serif;letter-spacing:-.02em}
+.scene .note.quick textarea{flex:1;font:500 15.5px/1.5 Nunito,sans-serif}
+.scene .note.quick ::placeholder{color:#8c7078;opacity:1}
+.scene .note.quick .pill{align-self:flex-end}
+.scene .notes-none{margin-top:18px;font-weight:700;color:#4a2f3a;background:#fffaf8cc;display:inline-block;padding:8px 16px;border-radius:99px}
+@media(max-width:819.98px){.notes-grid{grid-template-columns:minmax(0,1fr);gap:12px}.scene .note{min-height:0}.scene .note.quick{min-height:190px}}
+.scene .note.quick .pill{background:#b8436a}
+@media(prefers-reduced-motion:reduce){.scene .note{animation:none}}
+.scene .hero-search input{align-self:stretch}
+.scene .note-body{min-height:44px}

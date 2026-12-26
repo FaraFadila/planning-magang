@@ -1,0 +1,51 @@
+/*
+ * Desain sidebar dari sidebar-kucing.html (disalin, hanya selector-nya diberi awalan .side
+ * supaya tidak bentrok dengan bagian lain). Batas HP = di bawah 820px, sama dengan breakpoint md.
+ */
+/* ---------- sidebar melayang ---------- */
+.side{position:fixed;left:18px;top:44px;bottom:18px;width:218px;z-index:40;display:flex;flex-direction:column;gap:12px;padding:16px 12px 12px;border:2.5px solid transparent;border-radius:30px;box-shadow:0 10px 26px #b8436a24;color:#54383f}
+.side .ear{position:absolute;top:-33px;width:52px;height:38px;z-index:-2;transform-origin:50% 100%}
+.side .ear.l{left:22px}.side .ear.r{right:22px;transform:scaleX(-1)}
+.side::before{content:"";position:absolute;inset:-2.5px;border:2.5px solid #dba3ae;border-radius:30px;background:#fffaf8;z-index:-1}
+.side .logo{display:flex;align-items:center;gap:9px;padding:0 6px;font:600 17px/1.2 Mali,cursive;white-space:nowrap}
+.side .logo svg{width:34px;height:34px;flex:none}
+.side .menu{display:grid;gap:3px}
+.side .menu a{position:relative;display:flex;align-items:center;gap:11px;min-height:48px;padding:0 12px;border-radius:18px;color:inherit;text-decoration:none;font-weight:800;transition:background .15s}
+.side .ic{width:30px;height:30px;flex:none;transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.side .menu a:hover{background:#ffeef2}.side .menu a:hover .ic{transform:rotate(-8deg) scale(1.1)}.side .menu a:active .ic{transform:scale(.9)}
+.side .menu a[aria-current]{background:#ffc6d3}
+.side .paw{width:18px;height:18px;margin-left:auto;fill:#b8436a;opacity:0;transform:scale(1.8) rotate(-20deg);transition:.22s}
+.side [aria-current] .paw{opacity:1;transform:rotate(14deg)}
+.side .side-garden{position:relative;flex:1;min-height:110px;border-radius:20px;overflow:hidden;border:2px solid #c3dfae;cursor:pointer;padding:0;background:#cbe8f9;font:inherit}
+.side .side-garden .bg,.side .side-garden canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side .branch{position:absolute;right:0;top:0;width:92px;height:auto}
+.side .backup{display:flex;align-items:center;gap:5px;font-size:13.5px;padding:0 0 0 4px}
+.side .backup b{margin-right:auto;font-weight:700;color:#7c5660}
+.side .backup button{border:0;background:#fdeaee;color:#54383f;font:inherit;font-weight:800;min-height:36px;padding:0 8px;border-radius:12px;cursor:pointer}
+.side .backup button:hover{background:#ffd3dd}
+/* pesan / konfirmasi backup (fitur yang sudah ada) muncul di bawah baris Backup */
+.side .backup-extra{font-size:13px}
+/* ---------- HP: jadi menu melayang di bawah ---------- */
+@media(max-width:819.98px){
+ .side{top:auto;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;padding:6px;border-radius:26px}
+ .side::before{border-radius:26px}
+ .side .ear,.side .logo,.side .side-garden .bg,.side .branch,.side .backup,.side .backup-extra,.side .paw{display:none}
+ .side .menu{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ .side .menu a{flex-direction:column;gap:1px;justify-content:center;padding:6px 0 5px;font-size:12px;min-height:56px}
+ .side .ic{width:27px;height:27px}
+ .side .side-garden{position:absolute;left:14px;right:14px;bottom:100%;height:74px;min-height:0;border:0;border-radius:0;background:none;pointer-events:none;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){.side *{transition:none!important}}
+
+/* ---------- penyesuaian dari beranda-baru.html ---------- */
+@media(min-width:820px){.side{top:52px}}.side{box-shadow:0 14px 34px #3a1a3a2e}.side::before{border-color:#fffaf8}.side .ear path:first-child{stroke:#fffaf8}
+.side .logo{font:600 14.5px/1.2 Unbounded;letter-spacing:-.03em;gap:7px;padding:0 2px}
+.side .side-garden{border:0}
+.side .side-garden::after{content:'';position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}.side .side-garden canvas{z-index:1}
+body[data-sky=malam] .side .side-garden::after{background:linear-gradient(#4a4d9c,#8f90d0)}body[data-sky=sore] .side .side-garden::after{background:linear-gradient(#ffab96,#ffd9bd)}
+@media(max-width:819.98px){.side .side-garden::after{display:none}}
+
+/* ---------- permintaan Fara: judul "Menu" di tengah, kucing tanpa kotak taman ---------- */
+.side .logo{justify-content:center}
+.side .side-garden{background:none;border:0;border-radius:0;overflow:visible}
+.side .side-garden::after{content:none}

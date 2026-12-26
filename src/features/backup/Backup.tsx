@@ -49,22 +49,34 @@ export default function Backup({ compact = false }: { compact?: boolean }) {
 
   const count = pending ? pending.data.tasks.length + pending.data.meetings.length + pending.data.logs.length + pending.data.notes.length + pending.data.water.length + pending.data.moods.length : 0
 
+  const input = <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
+
   return (
     <div className={compact ? 'text-sm' : ''}>
-      {!compact && (
-        <p className="mb-3 text-soft">
-          Data tersimpan di browser ini saja. Simpan backup sesekali, dan pakai Import untuk memindahkan data ke perangkat lain.
-        </p>
+      {compact ? (
+        // Baris kecil di sidebar (desain sidebar-kucing.html)
+        <div className="backup">
+          <b>Backup</b>
+          <button type="button" onClick={doExport} aria-label="Export backup">Export</button>
+          <button type="button" onClick={() => file.current?.click()} aria-label="Import backup">Import</button>
+          {input}
+        </div>
+      ) : (
+        <>
+          <p className="mb-3 text-soft">
+            Data tersimpan di browser ini saja. Simpan backup sesekali, dan pakai Import untuk memindahkan data ke perangkat lain.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn-ghost justify-start" onClick={doExport}>
+              <Icon name="download" /> Export backup
+            </button>
+            <button type="button" className="btn-ghost justify-start" onClick={() => file.current?.click()}>
+              <Icon name="upload" /> Import backup
+            </button>
+            {input}
+          </div>
+        </>
       )}
-      <div className={`flex gap-2 ${compact ? 'flex-col' : 'flex-wrap'}`}>
-        <button type="button" className="btn-ghost justify-start" onClick={doExport}>
-          <Icon name="download" /> Export backup
-        </button>
-        <button type="button" className="btn-ghost justify-start" onClick={() => file.current?.click()}>
-          <Icon name="upload" /> Import backup
-        </button>
-        <input ref={file} type="file" accept=".json,application/json" className="hidden" onChange={(e) => onPick(e.target.files?.[0])} />
-      </div>
       {pending && (
         <div className="pop-in mt-3 rounded-xl border-2 border-rose/40 bg-white p-3" role="alert">
           <p className="font-bold">Ganti semua data sekarang dengan isi backup ({count} item)?</p>

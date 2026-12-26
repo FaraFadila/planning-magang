@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import ConfirmDelete from '../../components/ConfirmDelete'
 import Icon from '../../components/Icon'
 import Modal from '../../components/Modal'
-import { addDays, DAY_NAMES, formatLong, formatShort, formatTime, fromKey, mondayOf, newId, todayKey } from '../../lib/dates'
+import { addDays, DAY_NAMES, formatDayMonth, formatLong, formatRange, formatTime, fromKey, mondayOf, newId, todayKey } from '../../lib/dates'
+import ScenePage from '../scene/ScenePage'
+import './jadwal.css'
 import type { Meeting, WorkDay } from '../../storage/types'
 import { useData } from '../../store/DataContext'
 
@@ -120,6 +122,11 @@ export function TodayScheduleCard() {
   )
 }
 
+const PAW = (
+  <svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="13.5" rx="4.8" ry="4" /><ellipse cx="3.8" cy="9" rx="2" ry="2.5" /><ellipse cx="7.8" cy="5" rx="2" ry="2.6" /><ellipse cx="12.3" cy="5" rx="2" ry="2.6" /><ellipse cx="16.3" cy="9" rx="2" ry="2.5" /></svg>
+)
+
+/** Kotak "Jam kerja per hari": sakelar tapak kucing + jam mulai/selesai. */
 function WorkHoursEditor() {
   const { settings, saveSettings } = useData()
   const order = [1, 2, 3, 4, 5, 6, 0] // Senin dulu
@@ -129,31 +136,99 @@ function WorkHoursEditor() {
     saveSettings({ ...settings, workHours: wh })
   }
   return (
-    <section className="card border-lake-line bg-lake" aria-labelledby="wh-h">
-      <h2 id="wh-h" className="mb-1 text-[19px]">Jam kerja per hari</h2>
-      <p className="mb-2 text-sm text-lake-ink">Centang hari magang, lalu atur jamnya.</p>
-      <ul className="grid gap-1">
+    <section className="tile t-jam" aria-labelledby="wh-h">
+      <h2 id="wh-h">Jam kerja per hari</h2>
+      <ul>
         {order.map((d) => {
           const w = settings.workHours[d]
           return (
-            <li key={d} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-1">
-              <label className="flex min-h-11 w-28 cursor-pointer items-center gap-2 font-bold">
-                <input type="checkbox" className="size-5 accent-rose" checked={!!w} onChange={(e) => setDay(d, e.target.checked ? { start: '08:00', end: '17:00' } : null)} />
-                {DAY_NAMES[d]}
-              </label>
+            <li key={d} className={w ? 'on' : ''}>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={!!w}
+                aria-label={`Magang hari ${DAY_NAMES[d]}`}
+                className="paw-switch"
+                onClick={() => setDay(d, w ? null : { start: '08:00', end: '17:00' })}
+              >
+                <span className="knob">{PAW}</span>
+              </button>
+              <b>{DAY_NAMES[d]}</b>
               {w ? (
-                <span className="flex items-center gap-2">
-                  <input type="time" className="field w-[8.75rem] border-lake-line py-1.5" value={w.start} onChange={(e) => setDay(d, { ...w, start: e.target.value })} aria-label={`Jam mulai ${DAY_NAMES[d]}`} />
+                <span className="times">
+                  <input type="time" value={w.start} onChange={(e) => setDay(d, { ...w, start: e.target.value })} aria-label={`Jam mulai ${DAY_NAMES[d]}`} />
                   –
-                  <input type="time" className="field w-[8.75rem] border-lake-line py-1.5" value={w.end} onChange={(e) => setDay(d, { ...w, end: e.target.value })} aria-label={`Jam selesai ${DAY_NAMES[d]}`} />
+                  <input type="time" value={w.end} onChange={(e) => setDay(d, { ...w, end: e.target.value })} aria-label={`Jam selesai ${DAY_NAMES[d]}`} />
                 </span>
               ) : (
-                <span className="text-sm text-lake-ink">Libur</span>
+                <span className="off">Libur</span>
               )}
             </li>
           )
         })}
       </ul>
+    </section>
+  )
+}
+
+const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0) }
+const HOUR = 44 // tinggi satu jam di garis waktu (px)
+
+/** Garis waktu satu hari: jam magang sebagai latar, meeting sebagai kartu sesuai jamnya. */
+function DayTimeline({ date, onEdit, onAdd }: { date: string; onEdit: (m: Meeting) => void; onAdd: () => void }) {
+  const { meetings, settings } = useData()
+  const work = settings.workHours[fromKey(date).getDay()]
+  const list = meetings.filter((m) => m.date === date).sort((a, b) => a.start.localeCompare(b.start))
+  const span = list.map((m) => ({ m, s: toMin(m.start), e: Math.max(toMin(m.start) + 30, m.end ? toMin(m.end) : toMin(m.start) + 60) }))
+  const startH = Math.min(8, work ? Math.floor(toMin(work.start) / 60) : 8, ...span.map((x) => Math.floor(x.s / 60)))
+  const endH = Math.max(17, work ? Math.ceil(toMin(work.end) / 60) : 17, ...span.map((x) => Math.ceil(x.e / 60)))
+  const y = (min: number) => ((min - startH * 60) / 60) * HOUR
+  // meeting yang bertabrakan dibagi ke beberapa kolom
+  const cols: number[] = []
+  const placed = span.map((x) => {
+    let c = cols.findIndex((end) => end <= x.s)
+    if (c < 0) { c = cols.length; cols.push(0) }
+    cols[c] = x.e
+    return { ...x, c }
+  })
+  const ncol = Math.max(1, cols.length)
+
+  return (
+    <section className="tile t-hari" aria-labelledby="day-h">
+      <h2 id="day-h">{formatDayMonth(date)}</h2>
+      {!work && list.length === 0 && (
+        <p className="day-empty">Libur, belum ada meeting. <button type="button" onClick={onAdd}>+ Tambah meeting</button></p>
+      )}
+      <div className="timeline" style={{ height: (endH - startH) * HOUR + 22 }}>
+        {Array.from({ length: endH - startH + 1 }, (_, i) => (
+          <div key={i} className="hour" style={{ top: i * HOUR }}><span>{String(startH + i).padStart(2, '0')}.00</span></div>
+        ))}
+        <div className="lane">
+          {work && (
+            <div className="work" style={{ top: y(toMin(work.start)), height: y(toMin(work.end)) - y(toMin(work.start)) }}>
+              <b>Magang</b>
+              <small>{formatTime(work.start)} – {formatTime(work.end)}</small>
+            </div>
+          )}
+          {placed.map(({ m, s, e, c }) => {
+            const left = work ? 42 : 0
+            const w = (100 - left) / ncol
+            return (
+              <button
+                key={m.id}
+                type="button"
+                className="meet"
+                style={{ top: y(s), height: Math.max(56, y(e) - y(s)), left: `calc(${left + c * w}% + 4px)`, width: `calc(${w}% - 8px)` }}
+                onClick={() => onEdit(m)}
+                aria-label={`Edit meeting ${m.title}`}
+              >
+                <b>{m.title}</b>
+                <small>{formatTime(m.start)}{m.end && ` – ${formatTime(m.end)}`}{m.place && ` · ${m.place}`}</small>
+              </button>
+            )
+          })}
+        </div>
+      </div>
     </section>
   )
 }
@@ -167,51 +242,36 @@ export default function SchedulePage() {
   const today = todayKey()
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <h1 className="mt-2 mb-3 text-2xl md:mt-1 md:text-[28px]">Jadwal</h1>
-      <div className="grid items-start gap-3.5 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-[18px]">
-        <section className="card border-lake-line bg-lake" aria-label="Jadwal mingguan">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <button type="button" className="icon-btn text-lake-ink hover:bg-white/60" onClick={() => setDate(addDays(date, -7))} aria-label="Minggu sebelumnya"><Icon name="left" /></button>
-            <span className="text-center font-extrabold">
-              {formatShort(week[0])} – {formatShort(week[6])}
-              {!week.includes(today) && (
-                <button type="button" className="ml-2 text-sm font-bold text-rose underline" onClick={() => setDate(today)}>Ke hari ini</button>
-              )}
-            </span>
-            <button type="button" className="icon-btn text-lake-ink hover:bg-white/60" onClick={() => setDate(addDays(date, 7))} aria-label="Minggu berikutnya"><Icon name="right" /></button>
-          </div>
-          <div className="mb-4 grid grid-cols-7 gap-1">
-            {week.map((d) => {
-              const dow = fromKey(d).getDay()
-              const has = meetings.some((m) => m.date === d)
-              const work = !!settings.workHours[dow]
-              const on = d === date
-              return (
-                <button
-                  key={d}
-                  type="button"
-                  onClick={() => setDate(d)}
-                  aria-pressed={on}
-                  aria-label={formatLong(d)}
-                  className={`flex min-h-14 flex-col items-center justify-center rounded-xl border-2 text-sm font-bold transition-colors ${on ? 'border-lake-ink bg-white' : work ? 'border-lake-line bg-white/60 hover:bg-white' : 'border-transparent hover:bg-white/50'}`}
-                >
-                  <span className={d === today ? 'text-rose' : 'text-lake-ink'}>{DAY_NAMES[dow].slice(0, 3)}</span>
-                  <span className="text-base">{fromKey(d).getDate()}</span>
-                  <span className={`size-1.5 rounded-full ${has ? 'bg-rose' : 'bg-transparent'}`} aria-hidden="true" />
-                </button>
-              )
-            })}
-          </div>
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <h2 className="text-[17px]">{formatLong(date)}</h2>
-            <button type="button" className="btn shrink-0" onClick={() => openNew(date)}><Icon name="plus" /> Meeting</button>
-          </div>
-          <DayAgenda date={date} onEdit={openEdit} />
+    <ScenePage
+      className="jadwal-page"
+      title="Jadwal"
+      sub={<>{formatRange(week[0], week[6])}{!week.includes(today) && <button type="button" className="to-today" onClick={() => setDate(today)}>Ke hari ini</button>}</>}
+      actions={<button type="button" className="hero-pill" onClick={() => openNew(date)}>+ Meeting</button>}
+    >
+      <div className="scene-body jadwal-body">
+        <section className="tile t-minggu" aria-label="Pilih hari">
+          <button type="button" className="nav prev" onClick={() => setDate(addDays(date, -7))} aria-label="Minggu sebelumnya"><Icon name="left" /></button>
+          {week.map((d) => {
+            const dow = fromKey(d).getDay()
+            const has = meetings.some((m) => m.date === d)
+            const work = !!settings.workHours[dow]
+            const on = d === date
+            return (
+              <button key={d} type="button" className={`day ${on ? 'on' : ''} ${d === today ? 'today' : ''}`} onClick={() => setDate(d)} aria-pressed={on} aria-label={formatLong(d)}>
+                <span className="dn">{DAY_NAMES[dow].slice(0, 3)}</span>
+                <span className="dd">{fromKey(d).getDate()}</span>
+                <span className="dots" aria-hidden="true">{work && <i className="w" />}{has && <i className="m" />}</span>
+              </button>
+            )
+          })}
+          <button type="button" className="nav next" onClick={() => setDate(addDays(date, 7))} aria-label="Minggu berikutnya"><Icon name="right" /></button>
         </section>
-        <WorkHoursEditor />
+        <div className="jadwal-grid">
+          <DayTimeline date={date} onEdit={openEdit} onAdd={() => openNew(date)} />
+          <WorkHoursEditor />
+        </div>
       </div>
       {modal}
-    </div>
+    </ScenePage>
   )
 }
