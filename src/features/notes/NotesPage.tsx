@@ -60,12 +60,16 @@ function useNoteEditor() {
 const sortNotes = (list: Note[]) => [...list].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt))
 
 const TONES = ['kuning', 'pink', 'hijau', 'biru', 'ungu']
-const PAW = (
-  <svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="13.5" rx="4.6" ry="3.8" /><ellipse cx="3.9" cy="9" rx="1.9" ry="2.4" /><ellipse cx="7.8" cy="5.1" rx="1.9" ry="2.5" /><ellipse cx="12.2" cy="5.1" rx="1.9" ry="2.5" /><ellipse cx="16.1" cy="9" rx="1.9" ry="2.4" /></svg>
+/** Ikon pin (paku payung). Terisi pink kalau catatannya di-pin. */
+const PIN = (
+  <svg viewBox="0 0 24 24" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 17v5" />
+    <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z" />
+  </svg>
 )
 const dateOf = (iso: string) => (iso ? formatShort(toKey(new Date(iso))) : '')
 
-/** Kartu catatan berwarna. Tapak kucing pink = catatan di-pin. */
+/** Kartu catatan berwarna. Pin pink = catatan di-pin. */
 function NoteCard({ note, i, onOpen }: { note: Note; i: number; onOpen: () => void }) {
   const { put } = useData()
   const name = note.title || 'tanpa judul'
@@ -75,13 +79,13 @@ function NoteCard({ note, i, onOpen }: { note: Note; i: number; onOpen: () => vo
         <h3>{note.title || <span className="untitled">Tanpa judul</span>}</h3>
         <button
           type="button"
-          className="paw-pin"
+          className="note-pin"
           onClick={() => put('notes', { ...note, pinned: !note.pinned })}
           aria-pressed={note.pinned}
           aria-label={note.pinned ? `Lepas pin ${name}` : `Pin ${name}`}
           title={note.pinned ? 'Lepas pin' : 'Pin'}
         >
-          {PAW}
+          {PIN}
         </button>
       </div>
       <button type="button" className="note-body" onClick={onOpen} aria-label={`Buka catatan ${name}`}>{note.body}</button>

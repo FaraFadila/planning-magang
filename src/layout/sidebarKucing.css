@@ -49,3 +49,94 @@ body[data-sky=malam] .side .side-garden::after{background:linear-gradient(#4a4d9
 .side .logo{justify-content:center}
 .side .side-garden{background:none;border:0;border-radius:0;overflow:visible}
 .side .side-garden::after{content:none}
+
+/* ---------- gaya baru (permintaan Fara): panel gradasi, menu aktif jadi "tab" yang menempel ke kanan, tanpa kuping ---------- */
+.side{--tab:#fffaf8;border:0;color:#fff4f6;box-shadow:0 16px 36px #4a1a3a40;padding-right:0}
+.side::before{inset:0;border:0;background:linear-gradient(165deg,#6e2f57 0%,#9a3a64 45%,#c2577a 100%)}
+@media(min-width:820px){.side{top:18px}}
+.side .logo{color:#fff4f6;padding:6px 14px 6px 2px;font-size:15px;margin-right:12px}
+.side .menu{gap:6px}
+.side .menu a{color:#fde3ea;font-weight:700;border-radius:18px;margin-right:12px;transition:background .15s,color .15s}
+.side .menu a:hover{background:#ffffff1f;color:#fff}
+.side .menu a[aria-current]{background:var(--tab);color:#6e2f57;font-weight:800;margin-right:0;border-radius:24px 0 0 24px;padding-right:24px}
+.side .menu a[aria-current]::before,.side .menu a[aria-current]::after{content:"";position:absolute;right:0;width:22px;height:22px;pointer-events:none}
+.side .menu a[aria-current]::before{top:-22px;background:radial-gradient(circle at 0 0,transparent 21.5px,var(--tab) 22px)}
+.side .menu a[aria-current]::after{bottom:-22px;background:radial-gradient(circle at 0 100%,transparent 21.5px,var(--tab) 22px)}
+.side .menu a .ic{background:#fffaf8;border-radius:10px;padding:3px;box-sizing:content-box;width:26px;height:26px}
+.side .menu a[aria-current] .ic{background:#fde3ea}
+.side .side-garden{margin-right:12px}
+.side .backup{margin-right:12px}
+.side .backup b{color:#fde3ea}
+.side .backup button{background:#ffffff24;color:#fff}
+.side .backup button:hover{background:#ffffff40}
+.side .backup-extra{color:#fff4f6;margin-right:12px}
+.side :focus-visible{outline-color:#fff}
+@media(max-width:819.98px){
+ .side{padding:6px}
+ .side .menu a,.side .side-garden{margin-right:0}
+ .side .menu a{color:#fde3ea}
+ .side .menu a[aria-current]{border-radius:20px;padding-right:0}
+ .side .menu a[aria-current]::before,.side .menu a[aria-current]::after{content:none}
+ .side .menu a .ic{width:23px;height:23px}
+}
+
+/* ---------- revisi: pink muda hampir putih, cekungan menu aktif bening, Backup di luar sidebar, tanpa tapak ---------- */
+.side{--tab:transparent;color:#5a3346;box-shadow:none;bottom:auto}
+.side::before{background:#fff3f6;box-shadow:0 16px 36px #4a1a3a33}
+.side.has-panel::before{display:none}
+.side .side-panel{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;filter:drop-shadow(0 12px 22px #4a1a3a38)}
+.side .side-panel path{fill:#fff3f6}
+.side .logo{color:#6e2f57}
+.side .menu a{color:#5a3346}
+.side .menu a:hover{background:#ffe1e9;color:#3f2030}
+.side .menu a[aria-current]{background:transparent;color:#3f2030;padding-right:12px}
+.side .menu a[aria-current]::before,.side .menu a[aria-current]::after{content:none}
+body[data-sky=malam] .side .menu a[aria-current]{color:#fff}
+.side .menu a .ic{background:#fff}
+.side .menu a[aria-current] .ic{background:#fff;box-shadow:0 2px 8px #0000001f}
+.side .side-garden{flex:none;height:118px;min-height:0}
+.side :focus-visible{outline-color:#b8436a}
+body[data-sky=malam] .side .menu a[aria-current]:focus-visible{outline-color:#fff}
+/* Backup: kotak kecil terpisah di pojok kiri bawah */
+.side-backup{position:fixed;left:18px;bottom:18px;width:218px;z-index:40;background:#fff3f6;border-radius:22px;padding:8px 8px 8px 14px;box-shadow:0 10px 24px #4a1a3a2e;font-size:13.5px}
+.side-backup .backup{display:flex;align-items:center;gap:5px}
+.side-backup .backup b{margin-right:auto;font-weight:700;color:#7c5660}
+.side-backup .backup button{border:0;background:#ffdde6;color:#54383f;font:inherit;font-weight:800;min-height:36px;padding:0 10px;border-radius:12px;cursor:pointer}
+.side-backup .backup button:hover{background:#ffc6d3}
+.side-backup .backup-extra{font-size:13px;margin-top:6px;color:#54383f}
+@media(max-width:819.98px){
+ .side-backup{display:none}
+ .side{bottom:calc(12px + env(safe-area-inset-bottom))}
+ .side .menu a[aria-current]{background:#ffd3de;color:#3f2030}
+ body[data-sky=malam] .side .menu a[aria-current]{color:#3f2030}
+}
+
+/* ---------- revisi: sidebar di tengah layar, tanpa kucing, Backup tanpa kotak ---------- */
+@media(min-width:820px){.side{top:50%;translate:0 -50%;padding-bottom:16px}}
+.side-backup{background:none;box-shadow:none;padding:0 4px;color:#4a2f3a}
+.side-backup .backup b{color:inherit;opacity:.85}
+.side-backup .backup button{background:none;color:inherit;padding:0 8px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.side-backup .backup button:hover{background:#ffffff33}
+.side-backup .backup-extra{color:inherit}
+body[data-sky=malam] .side-backup{color:#fff}
+
+/* ---------- revisi: sidebar kaca bening setinggi layar, cekungan tetap ---------- */
+@media(min-width:820px){.side{top:18px;bottom:18px;translate:none}}
+.side .side-glass{position:absolute;inset:0;z-index:-2;background:#ffffff59;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+.side .side-panel{filter:none}
+.side .side-panel path{fill:none;stroke:#ffffff8c;stroke-width:1.5}
+.side .logo{color:#4a2f3a}
+.side .menu a{color:#4a2f3a}
+.side .menu a:hover{background:#ffffff4d;color:#2f1a26}
+body[data-sky=malam] .side .side-glass{background:#ffffff1f}
+body[data-sky=malam] .side .logo,body[data-sky=malam] .side .menu a{color:#fff}
+body[data-sky=malam] .side .menu a:hover{background:#ffffff26;color:#fff}
+.side-backup{left:30px;width:194px;bottom:30px}
+@media(max-width:819.98px){
+ .side::before{background:#fff8faeb;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #ffffffb3}
+}
+/* tanpa kotak bening saat kursor lewat: cukup ikonnya bergoyang */
+.side .menu a:hover,body[data-sky=malam] .side .menu a:hover{background:none}
+/* latar ikon menu bulat */
+.side .menu a .ic{border-radius:50%;padding:5px;width:24px;height:24px}
+@media(max-width:819.98px){.side .menu a .ic{width:21px;height:21px;padding:4px}}

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { formatTime, fromKey, mondayOf, todayKey } from '../../lib/dates'
+import { addDays, DAY_NAMES, formatTime, fromKey, mondayOf, todayKey } from '../../lib/dates'
 import type { MoodEntry } from '../../storage/types'
 import { useData } from '../../store/DataContext'
 import Backup from '../backup/Backup'
@@ -10,6 +10,7 @@ import { isForToday, sortTasks } from '../tasks/logic'
 import { AddTask, TaskListView } from '../tasks/TaskList'
 import { MOOD_STICKER_LABELS, MOOD_STICKERS } from '../wellbeing/moodStickers'
 import '../wellbeing/moodStickers.css'
+import { MOOD_LABEL, MoodFace } from '../wellbeing/MoodCard'
 import './beranda.css'
 import { PRAYER_ARC_PATH, SWIM_CAT_SVG, WAVE_SVG } from './berandaSvgs'
 
@@ -70,41 +71,73 @@ function MoodTile() {
   }
   const startEdit = () => { setDraft(entry?.rating); setNote(entry?.note ?? ''); setEditing(true); setMsg('') }
   const cancel = () => { setDraft(entry?.rating); setNote(entry?.note ?? ''); setEditing(false); setMsg('') }
-  const shown = open ? draft : entry?.rating
+
+  const days = Array.from({ length: 7 }, (_, i) => addDays(monday, i))
 
   return (
     <section className="tile t-mood" aria-labelledby="b-mood">
-      <h2 id="b-mood">Mood hari ini</h2>
-      {/* Stiker & animasi dari mood-opsi-lain.html opsi C: hanya mood yang dipilih yang bergerak. */}
-      <fieldset className={`mood-picker min-w-0 ${open ? '' : 'locked'}`} disabled={!open}>
-        <legend className="sr-only">{open ? 'Pilih mood hari ini' : 'Mood hari ini (sudah disimpan)'}</legend>
-        <div className="moods">
-          {RATINGS.map((r) => (
-            <label key={r}>
-              <input type="radio" name="mood-today" value={r} checked={shown === r} onChange={() => { setDraft(r); setMsg('') }} />
-              <span className={`mood-card m${r}`}>
-                <span className="block" dangerouslySetInnerHTML={{ __html: MOOD_STICKERS[r - 1] }} />
-                <b>{MOOD_STICKER_LABELS[r - 1]}</b>
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="head">
+        <h2 id="b-mood">Mood hari ini</h2>
+        <span className={`mood-status ${entry && !editing ? 'done' : ''}`}>{entry ? (editing ? 'Lagi diubah' : '✓ Tercatat') : 'Belum diisi'}</span>
+      </div>
       {open ? (
-        <form className="field2" onSubmit={save}>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Cerita dikit, boleh dikosongin" aria-label="Catatan mood" autoComplete="off" maxLength={140} />
-          {editing && <button type="button" className="pill alt" onClick={cancel}>Batal</button>}
-          <button className="pill">Simpan</button>
-        </form>
+        <>
+          <p className="mood-hint">{editing ? 'Pilih mood baru, lalu Simpan.' : 'Pilih satu mood buat hari ini, lalu Simpan. Sehari cukup sekali.'}</p>
+          {/* Stiker & animasi dari mood-opsi-lain.html opsi C: hanya mood yang dipilih yang bergerak. */}
+          <fieldset className="mood-picker min-w-0">
+            <legend className="sr-only">Pilih mood hari ini</legend>
+            <div className="moods">
+              {RATINGS.map((r) => (
+                <label key={r}>
+                  <input type="radio" name="mood-today" value={r} checked={draft === r} onChange={() => { setDraft(r); setMsg('') }} />
+                  <span className={`mood-card m${r}`}>
+                    <span className="block" dangerouslySetInnerHTML={{ __html: MOOD_STICKERS[r - 1] }} />
+                    <b>{MOOD_STICKER_LABELS[r - 1]}</b>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <form className="field2" onSubmit={save}>
+            <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Cerita dikit, boleh dikosongin" aria-label="Catatan mood" autoComplete="off" maxLength={140} />
+            {editing && <button type="button" className="pill alt" onClick={cancel}>Batal</button>}
+            <button className="pill">Simpan</button>
+          </form>
+        </>
       ) : (
-        <div className="field2 saved">
-          <span className="saved-note">{entry?.note ? `“${entry.note}”` : 'Tanpa catatan'}</span>
-          <button type="button" className="pill" onClick={startEdit}>Edit</button>
-        </div>
+        entry && (
+          <div className="mood-saved pop-in">
+            <MoodFace rating={entry.rating} className="mood-big" />
+            <div className="mood-saved-text">
+              <small>Hari ini kamu merasa</small>
+              <b>{MOOD_LABEL[entry.rating]}</b>
+              <span className={entry.note ? '' : 'none'}>{entry.note ? `“${entry.note}”` : 'Tanpa catatan'}</span>
+            </div>
+            <button type="button" className="pill alt" onClick={startEdit}>Edit</button>
+          </div>
+        )
       )}
-      <p className="msg" role="status">
-        {msg || (week.length ? `Rata-rata minggu ini: ${avg.toFixed(1).replace('.', ',')} dari 5 · ${week.length} hari diisi` : '')}
-      </p>
+      {msg && <p className="msg" role="status">{msg}</p>}
+
+      <div className="mood-week">
+        <ol aria-label="Mood minggu ini">
+          {days.map((d) => {
+            const m = moods.find((x) => x.id === d)
+            const dn = DAY_NAMES[fromKey(d).getDay()]
+            return (
+              <li key={d} className={d === today ? 'today' : ''} aria-label={`${dn}: ${m ? MOOD_LABEL[m.rating] : 'belum diisi'}`}>
+                {m ? <MoodFace rating={m.rating} className="mood-mini-face" /> : <span className="mood-empty" aria-hidden="true" />}
+                <span>{dn.slice(0, 3)}</span>
+              </li>
+            )
+          })}
+        </ol>
+        <p className="mood-avg">
+          {week.length
+            ? <>Rata-rata minggu ini: <b>{avg.toFixed(1).replace('.', ',')} dari 5</b> ({MOOD_LABEL[Math.round(avg) as Rating]}) · {week.length} dari 7 hari diisi</>
+            : 'Belum ada mood minggu ini. Isi tiap hari, nanti rata-ratanya muncul di sini.'}
+        </p>
+      </div>
     </section>
   )
 }

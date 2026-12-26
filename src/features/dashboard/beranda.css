@@ -3,7 +3,7 @@
  * supaya tidak mengubah halaman lain. Batas HP = di bawah 820px (sama dengan breakpoint md).
  */
 /* ---------- kotak-kotak ---------- */
-.beranda .bento{margin-top:calc(var(--start) - 44px);display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.86fr);grid-template-areas:"tugas mood sholat" "tugas jadwal air";grid-template-rows:auto minmax(236px,1fr);min-height:calc(100vh - var(--start) - 20px)}
+.beranda .bento{margin-top:calc(var(--start) - 44px);display:grid;gap:16px;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,.86fr);grid-template-areas:"tugas mood sholat" "tugas jadwal air";grid-template-rows:auto minmax(236px,1fr);min-height:calc(100vh - var(--start) - 18px)}
 .scene .tile{pointer-events:auto;position:relative;border-radius:32px;padding:22px 24px;min-width:0}
 .scene .head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px}
 .scene .round{width:44px;height:44px;flex:none;border:0;border-radius:50%;font:700 24px/1 Nunito;display:grid;place-items:center;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.8,.5,1)}
@@ -65,3 +65,33 @@
  .beranda .backup-tile{display:block;margin-top:12px;background:#fffaf8}
 }
 @media(prefers-reduced-motion:reduce){.beranda *{animation:none!important;transition:none!important}}
+/* mood: status jelas, satu mood per hari, rekap minggu */
+.beranda .mood-status{font-size:13px;font-weight:800;padding:5px 12px;border-radius:99px;background:#fff3ea;color:#8f4420;white-space:nowrap}
+.beranda .mood-status.done{background:#5e9a45;color:#fff}
+.beranda .mood-hint{margin:6px 0 0;font-size:14px;font-weight:700;color:#7a4a2c}
+.beranda .mood-saved{display:flex;align-items:center;gap:16px;margin-top:12px;background:#fff3ea;border-radius:24px;padding:12px 14px}
+.beranda .mood-saved .mood-big{width:86px;height:86px;flex:none}
+.beranda .mood-saved-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.beranda .mood-saved-text small{font-size:13px;font-weight:700;color:#7a4a2c}
+.beranda .mood-saved-text b{font:700 24px/1.15 Unbounded,Nunito,sans-serif;letter-spacing:-.02em;color:#4a2f3a}
+.beranda .mood-saved-text span{font-weight:600;color:#6b4a3a;overflow-wrap:anywhere}
+.beranda .mood-saved-text span.none{color:var(--soft)}
+.beranda .mood-week{margin-top:14px;padding-top:12px;border-top:2px dashed #f0b896}
+.beranda .mood-week ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.beranda .mood-week li{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:800;color:#7a4a2c}
+.beranda .mood-week li.today span:last-child{color:#b8436a}
+.beranda .mood-week .mood-mini-face{width:38px;height:38px}
+.beranda .mood-week .mood-empty{width:34px;height:34px;margin:2px;border-radius:50%;border:2px dashed #e9b897}
+.beranda .mood-week li.today .mood-empty{border-color:#b8436a}
+.beranda .mood-avg{margin:10px 0 0;font-size:14px;font-weight:700;color:#7a4a2c}
+.beranda .mood-avg b{color:#4a2f3a}
+@media(max-width:819.98px){.beranda .mood-saved{flex-wrap:wrap}.beranda .mood-saved .mood-big{width:70px;height:70px}.beranda .mood-saved .pill{margin-left:auto}}
+/* laptop lebar: Beranda pas 1 layar. Taman sedikit mengecil kalau layarnya pendek. */
+@media(min-width:1400px) and (min-height:700px){
+ .scene.beranda{--start:clamp(290px,calc(100vh - 590px),366px);--hero:calc(var(--start) + 104px)}
+ .beranda .bento{height:calc(100vh - var(--start) - 18px);min-height:0;grid-template-rows:auto minmax(0,1fr)}
+ .beranda .bento>.tile{min-height:0}
+ .beranda .t-tugas .task-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+ .beranda .t-jadwal{display:flex;flex-direction:column}
+ .beranda .t-jadwal ol{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+}

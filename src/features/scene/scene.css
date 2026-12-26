@@ -38,3 +38,5 @@ main:has(>.scene){pointer-events:none;max-width:none}
  main:has(>.scene){padding-bottom:calc(182px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){.scene *{animation:none!important;transition:none!important}}
+/* laptop: halaman pas satu layar (tanpa celah scroll). Kotak yang isinya banyak menggulir di dalam kotaknya sendiri. */
+@media(min-width:820px){main:has(>.scene){padding-bottom:18px}}

@@ -9,10 +9,11 @@
 .scene .note-head{display:flex;align-items:flex-start;gap:8px}
 .scene .note h3{flex:1;min-width:0;margin:0;font:700 18px/1.2 Unbounded,Nunito,sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
 .scene .note .untitled{opacity:.55}
-.scene .paw-pin{flex:none;width:40px;height:40px;margin:-8px -10px 0 0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer}
-.scene .paw-pin svg{width:20px;height:20px;fill:none;stroke:#4a2f3a;stroke-width:1.5}
-.scene .paw-pin[aria-pressed=true] svg{fill:#c9566f;stroke:#c9566f}
-.scene .paw-pin:hover{background:#ffffff66}
+.scene .note-pin{flex:none;width:40px;height:40px;margin:-8px -10px 0 0;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;color:#4a2f3a}
+.scene .note-pin svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;transform:rotate(35deg);opacity:.55;transition:transform .2s,opacity .2s}
+.scene .note-pin:hover svg{opacity:.9}
+.scene .note-pin[aria-pressed=true]{color:#b8436a}
+.scene .note-pin[aria-pressed=true] svg{fill:#e8788c;transform:none;opacity:1}
 .scene .note-body{flex:1;margin:6px 0 10px;padding:0;border:0;background:none;font:inherit;font-size:15.5px;font-weight:500;line-height:1.5;color:inherit;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;align-self:stretch}
 .scene .note-foot{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;opacity:.85}
 .scene .note-edit{width:40px;height:40px;margin:-6px -10px -6px 0;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:inherit;cursor:pointer}

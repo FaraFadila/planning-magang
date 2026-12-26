@@ -61,3 +61,10 @@
  .scene .t-jam .times{width:100%;padding-left:66px}
  .scene .t-jam input[type=time]{flex:1;width:auto;min-width:0}
 }
+/* jendela Tambah/Edit jadwal: hijau, senada dengan kotak jadwal */
+.modal-hijau{background:#f4fbec;border-color:#b9d99c}
+.modal-hijau .field{border-color:#c6e0ae}
+.modal-hijau .field:focus,.modal-hijau :focus-visible{outline:3px solid #5e9a45;outline-offset:1px;border-color:#5e9a45}
+.modal-hijau .icon-btn:hover{background:#dff0cc}
+.modal-hijau form>div:last-child>.btn{background:#3f6a2b}
+.modal-hijau form>div:last-child>.btn:hover{background:#2f5420}

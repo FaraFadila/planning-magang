@@ -5,7 +5,7 @@ import Icon from './Icon'
  * Jendela untuk form tambah/edit.
  * Di HP muncul dari bawah (gampang dijangkau jempol), di laptop di tengah.
  */
-export default function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export default function Modal({ title, onClose, children, className = '' }: { title: string; onClose: () => void; children: ReactNode; className?: string }) {
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function Modal({ title, onClose, children }: { title: string; onC
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="pop-in max-h-[90dvh] w-full overflow-y-auto rounded-t-[22px] border-2 border-line bg-paper p-5 pb-[calc(20px+env(safe-area-inset-bottom))] md:max-w-lg md:rounded-[22px] md:pb-5"
+        className={`pop-in max-h-[90dvh] w-full overflow-y-auto rounded-t-[22px] border-2 border-line bg-paper p-5 pb-[calc(20px+env(safe-area-inset-bottom))] md:max-w-lg md:rounded-[22px] md:pb-5 ${className}`}
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-[19px]">{title}</h2>

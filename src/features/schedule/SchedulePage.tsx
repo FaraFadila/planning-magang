@@ -94,7 +94,7 @@ export function useMeetingEditor() {
   const openNew = (date: string) => setEditing({ m: { id: newId(), date, start: '09:00', title: '' }, isNew: true })
   const openEdit = (m: Meeting) => setEditing({ m, isNew: false })
   const modal = editing && (
-    <Modal title={editing.isNew ? 'Tambah meeting' : 'Edit meeting'} onClose={() => setEditing(null)}>
+    <Modal className="modal-hijau" title={editing.isNew ? 'Tambah jadwal' : 'Edit jadwal'} onClose={() => setEditing(null)}>
       <MeetingForm
         meeting={editing.m}
         onSave={(m) => { put('meetings', m); setEditing(null) }}
