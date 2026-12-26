@@ -61,11 +61,8 @@ export default function ScenePage({ title, sub, actions, big = false, className 
   }, [])
   useEffect(() => { scene.current?.setFlowers(flowers) }, [flowers])
   useEffect(() => { scene.current?.setSky(sky) }, [sky])
-  // Warna halaman ikut suasana (hanya selama halaman bergaya taman terbuka)
-  useEffect(() => {
-    document.body.dataset.sky = sky
-    return () => { delete document.body.dataset.sky }
-  }, [sky])
+  // Warna halaman ikut suasana. Sudah dipasang sejak awal di main.tsx, jadi tidak ada kedipan warna saat refresh.
+  useEffect(() => { document.body.dataset.sky = sky }, [sky])
 
   return (
     <div className={`scene ${big ? '' : 'page'} ${className}`}>

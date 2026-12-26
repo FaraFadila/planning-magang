@@ -40,3 +40,7 @@ main:has(>.scene){pointer-events:none;max-width:none}
 @media(prefers-reduced-motion:reduce){.scene *{animation:none!important;transition:none!important}}
 /* laptop: halaman pas satu layar (tanpa celah scroll). Kotak yang isinya banyak menggulir di dalam kotaknya sendiri. */
 @media(min-width:820px){main:has(>.scene){padding-bottom:18px}}
+/* warna langit sementara, tampil sesaat sebelum gambar taman selesai digambar */
+.scene .hero canvas{background:linear-gradient(#c9e6f8,#fdf1f3 47%,#b8dd94 60%)}
+body[data-sky=sore] .scene .hero canvas{background:linear-gradient(#ff9f8f,#ffc9a3 47%,#d8b98a 60%)}
+body[data-sky=malam] .scene .hero canvas{background:linear-gradient(#343878,#6a6bb0 47%,#4f5a7a 60%)}

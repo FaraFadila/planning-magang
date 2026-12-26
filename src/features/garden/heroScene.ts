@@ -11,6 +11,7 @@
 export type Sky = 'siang' | 'sore' | 'malam'
 export type HeroFlower = { id: string; done: boolean }
 
+const BG_CACHE=new Map()
 export function startHero(cv: HTMLCanvasElement, host: HTMLElement, initialSky: Sky) {
 let sky = initialSky
 let tasks = []
@@ -29,7 +30,15 @@ function puffs(c,pts,fill,stroke,lw){ // gabungan lingkaran dengan satu garis lu
   if(stroke){c.fillStyle=stroke;pts.forEach(p=>{c.beginPath();c.arc(p[0],p[1],p[2]+lw,0,TAU);c.fill()})}
   c.fillStyle=fill;pts.forEach(p=>{c.beginPath();c.arc(p[0],p[1],p[2],0,TAU);c.fill()});
 }
+/* latar taman (langit, bukit, rumah) mahal digambar: simpan hasilnya, jadi pindah menu/refresh tema tidak menggambar ulang */
 function paintBackground(){
+  const k=`${W}x${H}x${dpr}x${sky}`,hit=BG_CACHE.get(k);
+  if(hit){bg=hit.bg;rumah=hit.rumah;return}
+  paintBackgroundBaru();
+  if(BG_CACHE.size>5)BG_CACHE.delete(BG_CACHE.keys().next().value);
+  BG_CACHE.set(k,{bg,rumah});
+}
+function paintBackgroundBaru(){
   bg=document.createElement('canvas');bg.width=W*dpr;bg.height=H*dpr;
   const c=bg.getContext('2d');c.scale(dpr,dpr);c.lineJoin=c.lineCap='round';
   rumah=[];const R=rng(11),hz=H*.47,sh=H*.6;
@@ -229,7 +238,7 @@ return {
   setFlowers,
   /** Tugas baru selesai: kelopak beterbangan dan kucing melompat. */
   celebrate(id){const i=tasks.findIndex(k=>k.id===id);if(i<0)return;if(calm)return;celebrate(i)},
-  setSky(s){sky=s;if(W){paintBackground();draw()}},
+  setSky(s){if(s===sky)return;sky=s;if(W){paintBackground();draw()}},
   destroy(){cancelAnimationFrame(raf);ro.disconnect();io.disconnect();scene.removeEventListener('pointermove',setPtr);scene.removeEventListener('pointerdown',onDown);scene.removeEventListener('pointerleave',onLeave)},
 }
 }
