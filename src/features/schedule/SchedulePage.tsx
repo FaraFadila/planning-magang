@@ -172,7 +172,9 @@ function WorkHoursEditor() {
 }
 
 const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0) }
-const HOUR = 44 // tinggi satu jam di garis waktu (px)
+/** Posisi di garis waktu: "jam ke-n" dikali tinggi satu jam. Tingginya (--hour) diatur di jadwal.css,
+ *  supaya di laptop garis waktunya mengecil/membesar mengikuti tinggi layar. */
+const atHour = (h: number) => `calc(var(--hour) * ${h})`
 
 /** Garis waktu satu hari: jam magang sebagai latar, meeting sebagai kartu sesuai jamnya. */
 function DayTimeline({ date, onEdit, onAdd }: { date: string; onEdit: (m: Meeting) => void; onAdd: () => void }) {
@@ -182,7 +184,7 @@ function DayTimeline({ date, onEdit, onAdd }: { date: string; onEdit: (m: Meetin
   const span = list.map((m) => ({ m, s: toMin(m.start), e: Math.max(toMin(m.start) + 30, m.end ? toMin(m.end) : toMin(m.start) + 60) }))
   const startH = Math.min(8, work ? Math.floor(toMin(work.start) / 60) : 8, ...span.map((x) => Math.floor(x.s / 60)))
   const endH = Math.max(17, work ? Math.ceil(toMin(work.end) / 60) : 17, ...span.map((x) => Math.ceil(x.e / 60)))
-  const y = (min: number) => ((min - startH * 60) / 60) * HOUR
+  const y = (min: number) => (min - startH * 60) / 60
   // meeting yang bertabrakan dibagi ke beberapa kolom
   const cols: number[] = []
   const placed = span.map((x) => {
@@ -199,13 +201,13 @@ function DayTimeline({ date, onEdit, onAdd }: { date: string; onEdit: (m: Meetin
       {!work && list.length === 0 && (
         <p className="day-empty">Libur, belum ada meeting. <button type="button" onClick={onAdd}>+ Tambah meeting</button></p>
       )}
-      <div className="timeline" style={{ height: (endH - startH) * HOUR + 22 }}>
+      <div className="timeline" style={{ ['--hours' as string]: endH - startH }}>
         {Array.from({ length: endH - startH + 1 }, (_, i) => (
-          <div key={i} className="hour" style={{ top: i * HOUR }}><span>{String(startH + i).padStart(2, '0')}.00</span></div>
+          <div key={i} className="hour" style={{ top: atHour(i) }}><span>{String(startH + i).padStart(2, '0')}.00</span></div>
         ))}
         <div className="lane">
           {work && (
-            <div className="work" style={{ top: y(toMin(work.start)), height: y(toMin(work.end)) - y(toMin(work.start)) }}>
+            <div className="work" style={{ top: atHour(y(toMin(work.start))), height: atHour(y(toMin(work.end)) - y(toMin(work.start))) }}>
               <b>Magang</b>
               <small>{formatTime(work.start)} – {formatTime(work.end)}</small>
             </div>
@@ -218,7 +220,7 @@ function DayTimeline({ date, onEdit, onAdd }: { date: string; onEdit: (m: Meetin
                 key={m.id}
                 type="button"
                 className="meet"
-                style={{ top: y(s), height: Math.max(56, y(e) - y(s)), left: `calc(${left + c * w}% + 4px)`, width: `calc(${w}% - 8px)` }}
+                style={{ top: atHour(y(s)), height: `max(56px, ${atHour(y(e) - y(s))})`, left: `calc(${left + c * w}% + 4px)`, width: `calc(${w}% - 8px)` }}
                 onClick={() => onEdit(m)}
                 aria-label={`Edit meeting ${m.title}`}
               >

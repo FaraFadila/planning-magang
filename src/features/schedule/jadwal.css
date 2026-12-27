@@ -22,7 +22,7 @@
 .scene .t-hari h2{margin-bottom:12px}
 .scene .day-empty{margin:0 0 10px;font-weight:700;color:#3f5a2e}
 .scene .day-empty button{border:0;background:#3f6a2b;color:#fff;border-radius:99px;padding:6px 14px;margin-left:6px;font:inherit;font-weight:800;cursor:pointer}
-.scene .timeline{position:relative}
+.scene .timeline{position:relative;--hour:44px;height:calc(var(--hour) * var(--hours) + 22px)}
 .scene .timeline .hour{position:absolute;left:0;right:0;border-top:1.5px solid #b9d99c;height:0}
 .scene .timeline .hour span{position:absolute;top:4px;left:0;font-size:13px;font-weight:700;color:#3f5a2e;font-variant-numeric:tabular-nums}
 .scene .timeline .lane{position:absolute;left:62px;right:0;top:0;bottom:0}
@@ -50,6 +50,16 @@
 /* tombol 44px untuk jari: area sentuh diperbesar tanpa mengubah tampilan */
 .scene .paw-switch::after{content:"";position:absolute;inset:-8px -2px}
 @media(max-width:1099px){.jadwal-grid{grid-template-columns:minmax(0,1fr)}}
+/* laptop: halaman Jadwal pas 1 layar. Tinggi per jam = sisa tinggi layar dibagi jumlah jam (28–44px). */
+@media(min-width:1100px) and (min-height:700px){
+ .jadwal-grid{align-items:stretch}
+ .scene .t-minggu{padding:12px 18px}
+ .scene .t-minggu .day{min-height:72px}
+ .scene .t-hari h2,.scene .t-jam h2{margin-bottom:8px}
+ .scene .timeline{--hour:clamp(28px,calc((100vh - var(--start) - 250px) / var(--hours)),44px)}
+ .scene .t-jam ul{gap:6px}
+ .scene .t-jam li{min-height:50px;padding:4px 12px}
+}
 @media(max-width:819.98px){
  .jadwal-body,.jadwal-grid{gap:12px}
  .scene .t-minggu{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:10px 10px 12px}
