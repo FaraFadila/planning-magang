@@ -22,6 +22,11 @@ import { PRAYER_ARC_PATH, SWIM_CAT_SVG, WAVE_SVG } from './berandaSvgs'
  * lalu kotak-kotak: Tugas, Catatan di-pin, Mood, Sholat, Jadwal, Minum air.
  */
 
+/** Tombol "Lihat semua" di pojok kotak: membuka halaman lengkapnya. */
+const SeeAll = ({ to, what }: { to: 'tugas' | 'jadwal' | 'catatan'; what: string }) => (
+  <a className="see-all" href={hrefOf(to)} aria-label={`Lihat semua ${what}`}>Lihat semua</a>
+)
+
 const Svg = ({ html, className }: { html: string; className?: string }) => <span className={className ?? 'contents'} dangerouslySetInnerHTML={{ __html: html }} />
 
 /* ---------------- tugas ---------------- */
@@ -32,7 +37,10 @@ function TasksTile() {
   const done = list.filter((t) => t.status === 'selesai').length
   return (
     <section className="tile t-tugas" aria-labelledby="today-h">
-      <h2 id="today-h">Tugas hari ini</h2>
+      <div className="head">
+        <h2 id="today-h">Tugas hari ini</h2>
+        <SeeAll to="tugas" what="tugas" />
+      </div>
       <div className="big" aria-label={`${done} dari ${list.length} tugas selesai`}>
         <span>{done}/{list.length}</span><small>selesai</small>
       </div>
@@ -54,8 +62,8 @@ function PinnedNotesTile() {
   return (
     <section className="tile t-pin" aria-labelledby="b-pin">
       <div className="head">
-        <h2 id="b-pin">Catatan di-pin</h2>
-        <a className="pill alt" href={hrefOf('catatan')}>Buka Catatan</a>
+        <h2 id="b-pin">Catatan</h2>
+        <SeeAll to="catatan" what="catatan" />
       </div>
       {pinned.length === 0 ? (
         <p className="empty">Belum ada catatan yang di-pin. Di menu Catatan, klik ikon pin di catatan supaya muncul di sini.</p>
@@ -257,7 +265,10 @@ function ScheduleTile() {
     <section className="tile t-jadwal" aria-labelledby="b-jadwal">
       <div className="head">
         <h2 id="b-jadwal">Jadwal hari ini</h2>
-        <button type="button" className="round" aria-label="Tambah jadwal hari ini" onClick={() => openNew(today)}>+</button>
+        <span className="head-actions">
+          <SeeAll to="jadwal" what="jadwal" />
+          <button type="button" className="round" aria-label="Tambah jadwal hari ini" onClick={() => openNew(today)}>+</button>
+        </span>
       </div>
       {!work && list.length === 0 ? (
         <p className="empty">Tidak ada jam magang dan belum ada meeting hari ini.</p>
