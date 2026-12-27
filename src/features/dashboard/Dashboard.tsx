@@ -82,7 +82,7 @@ function MoodTile() {
       </div>
       {open ? (
         <>
-          <p className="mood-hint">{editing ? 'Pilih mood baru, lalu Simpan.' : 'Pilih satu mood buat hari ini, lalu Simpan. Sehari cukup sekali.'}</p>
+          <p className="mood-hint">{editing ? 'Pilih mood baru, lalu Simpan.' : 'Pilih satu mood buat hari ini. Sehari cukup sekali.'}</p>
           {/* Stiker & animasi dari mood-opsi-lain.html opsi C: hanya mood yang dipilih yang bergerak. */}
           <fieldset className="mood-picker min-w-0">
             <legend className="sr-only">Pilih mood hari ini</legend>
@@ -98,11 +98,12 @@ function MoodTile() {
               ))}
             </div>
           </fieldset>
-          <form className="field2" onSubmit={save}>
+          {/* kolom cerita & Simpan baru muncul setelah memilih mood (kotak lebih pendek, alurnya jelas) */}
+          {draft && <form className="field2 pop-in" onSubmit={save}>
             <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Cerita dikit, boleh dikosongin" aria-label="Catatan mood" autoComplete="off" maxLength={140} />
             {editing && <button type="button" className="pill alt" onClick={cancel}>Batal</button>}
             <button className="pill">Simpan</button>
-          </form>
+          </form>}
         </>
       ) : (
         entry && (

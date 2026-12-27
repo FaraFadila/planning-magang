@@ -88,8 +88,21 @@
 @media(max-width:819.98px){.beranda .mood-saved{flex-wrap:wrap}.beranda .mood-saved .mood-big{width:70px;height:70px}.beranda .mood-saved .pill{margin-left:auto}}
 /* laptop lebar: Beranda pas 1 layar. Taman sedikit mengecil kalau layarnya pendek. */
 @media(min-width:1400px) and (min-height:700px){
- .scene.beranda{--start:clamp(290px,calc(100vh - 590px),366px);--hero:calc(var(--start) + 104px)}
- .beranda .bento{height:calc(100vh - var(--start) - 18px);min-height:0;grid-template-rows:auto minmax(0,1fr)}
+ .scene.beranda{--start:clamp(260px,calc(100vh - 655px),366px);--hero:calc(var(--start) + 104px)}
+ /* mood yang belum diisi lebih tinggi: dipadatkan sedikit supaya kotak Jadwal & Minum air tetap utuh */
+ .beranda .t-mood .mood-picker{margin-top:4px}
+ .beranda .t-mood .mood-card{padding:6px 4px}
+ .beranda .t-mood .mood-card svg{max-width:72px;margin-bottom:2px}
+ .beranda .t-mood .mood-hint{margin-top:2px}
+ .beranda .t-mood .field2{margin-top:8px}
+ .beranda .mood-week{margin-top:10px;padding-top:8px}
+ .beranda .mood-week .mood-mini-face{width:32px;height:32px}.beranda .mood-week .mood-empty{width:28px;height:28px}
+ .beranda .mood-avg{margin-top:6px}
+ /* tinggi dikunci pas 1 layar: baris bawah (Jadwal & Minum air) mengisi sisa ruang, daftar Jadwal di-scroll di dalam kotak.
+    Kalau layarnya sangat pendek, baris bawah tetap minimal 200px supaya tombol tidak terpotong (halaman scroll sedikit). */
+ .beranda .bento{height:calc(100vh - var(--start) - 18px);min-height:0;grid-template-rows:max-content minmax(200px,1fr)}
+ .beranda .t-tugas{contain:size}
+ .beranda .t-air{min-height:0}
  .beranda .bento>.tile{min-height:0}
  .beranda .t-tugas .task-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
  .beranda .t-jadwal{display:flex;flex-direction:column}
