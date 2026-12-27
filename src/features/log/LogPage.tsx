@@ -134,13 +134,14 @@ export default function LogPage() {
   const dayEntries = entries.filter((l) => l.date === day)
   const filled = new Set(entries.map((l) => l.date)).size
   const goWeek = (w: number) => { setWeek(w); setPicked(null) }
+  // satu-satunya tombol tambah log: ada di kotak hari, menyebut harinya supaya jelas log-nya masuk ke tanggal mana
+  const dayLabel = day === today ? 'hari ini' : `${DAY_NAMES[fromKey(day).getDay()]}, ${formatShort(day)}`
 
   return (
     <ScenePage
       className="log-page"
       title="Log magang"
       sub={filled ? `${filled} hari udah dicatat minggu ini` : 'Belum ada log minggu ini'}
-      actions={<button type="button" className="hero-pill" onClick={() => openNew(day)}>+ Tambah log</button>}
     >
       <div className="scene-body log-grid">
         <div className="log-side">
@@ -194,7 +195,7 @@ export default function LogPage() {
           {dayEntries.length === 0 ? (
             <div className="day-none">
               <p>Belum ada log di hari ini.</p>
-              <button type="button" className="hero-pill" onClick={() => openNew(day)}>+ Tambah log hari ini</button>
+              <button type="button" className="hero-pill" onClick={() => openNew(day)}>+ Tambah log {dayLabel}</button>
             </div>
           ) : dayEntries.length === 1 ? (
             <EntryFields l={dayEntries[0]} />
@@ -211,6 +212,9 @@ export default function LogPage() {
                 <EntryFields l={l} />
               </div>
             ))
+          )}
+          {dayEntries.length > 0 && (
+            <div className="day-add"><button type="button" className="hero-pill" onClick={() => openNew(day)}>+ Tambah log lagi</button></div>
           )}
         </section>
       </div>

@@ -58,3 +58,4 @@
  .log-side{display:contents}
  .scene .t-week{order:1}.scene .t-day{order:2}.scene .t-start{order:3}
 }
+.scene .t-day .day-add{margin-top:18px;padding-top:14px;border-top:1.5px dashed #ecd3d9}
