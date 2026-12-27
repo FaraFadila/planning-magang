@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Icon from '../../components/Icon'
 import Modal from '../../components/Modal'
 import { formatTime, newId, relativeDay, todayKey } from '../../lib/dates'
@@ -98,10 +98,6 @@ export function TaskRow({ task }: { task: Task }) {
 }
 
 /** Tombol besar "+ Tambah tugas" yang membuka form lengkap (nama, detail, deadline, prioritas). */
-/** Buka form "Tambah tugas" dari tempat lain (misal tombol "Tanam tugas pertama" di Kebun tugas). */
-const ADD_EVENT = 'buka-tambah-tugas'
-export const openAddTask = () => window.dispatchEvent(new Event(ADD_EVENT))
-
 export function AddTask({ showsAll = false, onShowAll }: { showsAll?: boolean; onShowAll?: () => void }) {
   const { put } = useData()
   const [open, setOpen] = useState<Task | null>(null)
@@ -111,10 +107,6 @@ export function AddTask({ showsAll = false, onShowAll }: { showsAll?: boolean; o
     setMsg('')
     setOpen({ id: newId(), title: '', priority: 'sedang', status: 'belum', createdAt: '' })
   }
-  useEffect(() => {
-    window.addEventListener(ADD_EVENT, start)
-    return () => window.removeEventListener(ADD_EVENT, start)
-  }, [])
 
   return (
     <div className="mt-3">

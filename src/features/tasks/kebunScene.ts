@@ -110,10 +110,24 @@ function lukis(){
   const bukit=(y,a,l,o,f)=>{c.beginPath();c.moveTo(-4,H);for(let x=-4;x<=W+4;x+=6)c.lineTo(x,y-Math.sin(x/(l*S)+o)*a*S);c.lineTo(W+4,H);c.closePath();c.fillStyle=f;c.fill();c.strokeStyle='#8db876';c.lineWidth=1.6*S;c.stroke()};
   bukit(H*.445,16,110,.6,'#d2ebbb');bukit(H*.485,12,78,2.6,'#bfe0a2');
   for(let x=W*.4;x<W*.74;x+=24*S){const r=(9+R()*7)*S,y=H*.482,p=R()<.5;puffs(c,[[x,y-r*.5,r],[x+r,y-r*.2,r*.7],[x-r,y-r*.2,r*.7]],p?'#f9c3cf':'#a8d28c',p?'#df93a5':'#7fae68',1.2*S)}
-  // pohon sakura, sebagian keluar dari kartu
-  const tx=W*.9,ty=H*.55;c.beginPath();c.moveTo(tx-20*S,ty);c.bezierCurveTo(tx-8*S,ty-50*S,tx-14*S,ty-80*S,tx-22*S,ty-120*S);c.lineTo(tx+20*S,ty-120*S);c.bezierCurveTo(tx+12*S,ty-70*S,tx+14*S,ty-40*S,tx+28*S,ty);c.closePath();c.fillStyle='#a98078';c.fill();c.strokeStyle='#71504c';c.lineWidth=2.200*S;c.stroke();
-  const cl=[];for(let i=0;i<30;i++){const a=R()*TAU,d=Math.sqrt(R());cl.push([tx+Math.cos(a)*d*80*S,ty-150*S+Math.sin(a)*d*44*S,(17+R()*11)*S])}
-  puffs(c,cl,'#fbcbd6','#e79fb1',1.500*S);c.fillStyle='#fde0e6';cl.forEach((p,i)=>{if(i%2){c.beginPath();c.arc(p[0]-3*S,p[1]-4*S,p[2]*.5,0,TAU);c.fill()}});cl.concat(cl).forEach((p,i)=>sakura(c,p[0]+(R()-.5)*30*S,p[1]+(R()-.5)*28*S,(6+R()*4)*S,R()*6,i%3?'#fff1f4':'#fbb9c8'));
+  // pohon sakura: batang melengkung bercabang, bunga bergerombol di ujung cabang (gaya sama dengan pohon di taman Beranda)
+  const tx=W*.82,ty=H*.55,fx=tx-2*S,fy=ty-66*S,P=(u,v)=>[tx+u*S,ty-v*S];
+  // cabang: [mulai, lengkung, ujung, tebal] dalam satuan relatif ke pangkal pohon
+  const cab=[[[-2,62],[-34,116],[-92,132],9],[[-2,62],[-12,128],[-28,186],9],[[-2,62],[28,110],[50,146],8.500],[[-50,110],[-66,148],[-76,172],4.500],[[18,98],[40,110],[64,116],5]];
+  const titikCab=(b,t)=>{const a=P(...b[0]),m=P(...b[1]),z=P(...b[2]),u=1-t;return[u*u*a[0]+2*u*t*m[0]+t*t*z[0],u*u*a[1]+2*u*t*m[1]+t*t*z[1]]};
+  const gum=[];cab.forEach((b,j)=>{for(let t=.5;t<=1.001;t+=.25){const q=titikCab(b,t),k=t>.9?1:.75;for(let n=0;n<(t>.9?4:2);n++)gum.push([q[0]+(R()-.5)*38*S*k,q[1]+(R()-.6)*28*S*k,(12+R()*10)*S*k,j])}});
+  [[-44,150],[-14,158],[16,142],[-62,128]].forEach(([u,v])=>gum.push([...P(u+(R()-.5)*10,v+(R()-.5)*8),(15+R()*6)*S])); // isi tengah supaya tidak bolong
+  puffs(c,gum.map(p=>[p[0]+4*S,p[1]+5*S,p[2]]),'#f4b3c3','#e79fb1',1.300*S); // bayangan gerombolan
+  // batang: pangkal melebar, menyempit ke percabangan
+  [['#71504c',2.600],['#a98078',0]].forEach(([st,e])=>cab.forEach(b=>{for(let n=0;n<12;n++){const a=titikCab(b,n/12),z=titikCab(b,(n+1)/12);c.strokeStyle=st;c.lineWidth=(lerp(b[3],2,n/12)+e)*S;c.beginPath();c.moveTo(...a);c.lineTo(...z);c.stroke()}}));
+  c.beginPath();c.moveTo(tx-24*S,ty+2*S);c.bezierCurveTo(tx-10*S,ty-12*S,tx-12*S,ty-40*S,fx-6*S,fy-2*S);c.lineTo(fx+6*S,fy-2*S);c.bezierCurveTo(tx+10*S,ty-38*S,tx+9*S,ty-12*S,tx+26*S,ty+2*S);c.closePath();
+  c.fillStyle='#a98078';c.fill();
+  // garis tepi batang hanya di kiri & kanan, supaya batang menyatu dengan cabang (tanpa garis "tutup" di atas)
+  c.strokeStyle='#71504c';c.lineWidth=2.200*S;c.beginPath();c.moveTo(tx-24*S,ty+2*S);c.bezierCurveTo(tx-10*S,ty-12*S,tx-12*S,ty-40*S,fx-6*S,fy-2*S);c.moveTo(fx+6*S,fy-2*S);c.bezierCurveTo(tx+10*S,ty-38*S,tx+9*S,ty-12*S,tx+26*S,ty+2*S);c.stroke();
+  c.strokeStyle='#8f6962';c.lineWidth=1.500*S;[[-6,8,-4,40],[6,14,4,48]].forEach(l=>{c.beginPath();c.moveTo(...P(l[0],l[1]));c.quadraticCurveTo(...P(l[0]+3,(l[1]+l[3])/2),...P(l[2],l[3]));c.stroke()});
+  puffs(c,gum,'#fbcbd6','#e79fb1',1.500*S);c.fillStyle='#fde0e6';gum.forEach((p,i)=>{if(i%2){c.beginPath();c.arc(p[0]-p[2]*.25,p[1]-p[2]*.3,p[2]*.45,0,TAU);c.fill()}});
+  gum.forEach((p,i)=>{if(R()<.8)sakura(c,p[0]+(R()-.5)*p[2],p[1]+(R()-.5)*p[2],(5.500+R()*3.500)*S,R()*6,i%3?'#fff1f4':'#fbb9c8');
+    if(R()<.14){c.save();c.translate(p[0]+(R()-.5)*p[2],p[1]+p[2]*.75);c.rotate(R()*3);c.fillStyle='#9dcf77';c.strokeStyle='#6b9a4d';c.lineWidth=1*S;c.beginPath();c.ellipse(0,0,6*S,2.600*S,0,0,TAU);c.fill();c.stroke();c.restore()}});
   // rumah kaca berkuping kucing
   const gx=W*.075,gy=H*.548,gw=136*S,gh=66*S;c.strokeStyle='#7a4f4a';c.lineWidth=2.600*S;
   [[.04,-1],[.96,1]].forEach(([u,d])=>{c.beginPath();c.moveTo(gx+gw*u-d*30*S,gy-gh-26*S);c.lineTo(gx+gw*u+d*1*S,gy-gh-50*S);c.lineTo(gx+gw*u+d*3*S,gy-gh-2*S);c.closePath();c.fillStyle='#ff9fb4';c.fill();c.stroke()});

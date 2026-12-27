@@ -19,8 +19,6 @@ body[data-sky=malam] .scene .t-kebun .atas{color:#fff}
 .scene .t-kebun .angka{font:800 clamp(56px,19cqw,100px)/1 Unbounded,Nunito,sans-serif;letter-spacing:-.06em;margin:8px 0 6px}
 .scene .t-kebun .angka.pjg{font-size:clamp(46px,14.5cqw,76px)}
 .scene .t-kebun p{margin:0;font-weight:800;font-size:16px;max-width:300px}
-.scene .t-kebun .tanam{position:absolute;left:50%;top:60.5%;transform:translateX(-50%);white-space:nowrap;border:0;border-radius:99px;min-height:46px;padding:0 20px;background:#b8436a;color:#fff;font:inherit;font-weight:800;cursor:pointer}
-.scene .t-kebun .tanam:hover{background:#9f3458}
 .scene .t-kebun .label{position:absolute;transform:translate(-50%,-100%);background:#fffaf8;color:#4a2f3a;border-radius:16px;padding:8px 14px;font-weight:800;font-size:14px;max-width:210px;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s;line-height:1.25}
 .scene .t-kebun .label.on{opacity:1}.scene .t-kebun .label small{display:block;font-weight:700;color:#7c5660;font-size:13px}
 @media(max-width:1099px){.tugas-grid{grid-template-columns:minmax(0,1fr)}}

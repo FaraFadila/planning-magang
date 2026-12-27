@@ -5,7 +5,7 @@ import './pages.css'
 import { isForToday, sortTasks } from './logic'
 import type { Task } from '../../storage/types'
 import { KEBUN_MAKS, startKebun, type KebunSky, type KebunTask } from './kebunScene'
-import { AddTask, openAddTask, TaskListView } from './TaskList'
+import { AddTask, TaskListView } from './TaskList'
 
 export function TodayTasksCard() {
   const { tasks } = useData()
@@ -65,7 +65,6 @@ function KebunTugas({ today }: { today: Task[] }) {
         <div className={`angka ${angka.length > 3 ? 'pjg' : ''}`} aria-label={`${done} dari ${plants.length} tugas hari ini selesai`}>{angka}</div>
         <p>{kebunNote(done, plants.length)}</p>
       </div>
-      {plants.length === 0 && <button type="button" className="tanam" onClick={openAddTask}>Tanam tugas pertama</button>}
       <div ref={label} className="label" aria-hidden="true" />
     </section>
   )
