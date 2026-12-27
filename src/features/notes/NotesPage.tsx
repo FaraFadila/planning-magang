@@ -39,7 +39,7 @@ function NoteForm({ note, onSave, onDelete }: { note: Note; onSave: (n: Note) =>
   )
 }
 
-function useNoteEditor() {
+export function useNoteEditor() {
   const { put, remove } = useData()
   const [editing, setEditing] = useState<{ n: Note; isNew: boolean } | null>(null)
   const modal = editing && (

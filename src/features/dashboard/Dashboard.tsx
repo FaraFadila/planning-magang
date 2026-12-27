@@ -5,6 +5,8 @@ import { useData } from '../../store/DataContext'
 import Backup from '../backup/Backup'
 import ScenePage, { useDayPart, useGardenFlowers } from '../scene/ScenePage'
 import { CITIES, clock, nextPrayer, prayerTimes } from '../prayer/times'
+import { useNoteEditor } from '../notes/NotesPage'
+import { hrefOf } from '../../lib/router'
 import { useMeetingEditor } from '../schedule/SchedulePage'
 import { isForToday, sortTasks } from '../tasks/logic'
 import { AddTask, TaskListView } from '../tasks/TaskList'
@@ -17,7 +19,7 @@ import { PRAYER_ARC_PATH, SWIM_CAT_SVG, WAVE_SVG } from './berandaSvgs'
 /*
  * Beranda (desain dari beranda-baru.html):
  * taman sakura selebar layar + sapaan + pilihan suasana (Siang/Sore/Malam),
- * lalu kotak-kotak: Tugas, Mood, Sholat, Jadwal, Minum air.
+ * lalu kotak-kotak: Tugas, Catatan di-pin, Mood, Sholat, Jadwal, Minum air.
  */
 
 const Svg = ({ html, className }: { html: string; className?: string }) => <span className={className ?? 'contents'} dangerouslySetInnerHTML={{ __html: html }} />
@@ -38,6 +40,38 @@ function TasksTile() {
         <TaskListView tasks={list} empty={'Belum ada tugas untuk hari ini. Klik "Tambah tugas" di bawah, ya.'} />
       </div>
       <AddTask />
+    </section>
+  )
+}
+
+/* ---------------- catatan di-pin ---------------- */
+const NOTE_TONES = ['kuning', 'pink', 'hijau', 'biru', 'ungu']
+/** Catatan yang di-pin di menu Catatan. Klik untuk langsung mengedit. */
+function PinnedNotesTile() {
+  const { notes } = useData()
+  const { openEdit, modal } = useNoteEditor()
+  const pinned = notes.filter((n) => n.pinned).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  return (
+    <section className="tile t-pin" aria-labelledby="b-pin">
+      <div className="head">
+        <h2 id="b-pin">Catatan di-pin</h2>
+        <a className="pill alt" href={hrefOf('catatan')}>Buka Catatan</a>
+      </div>
+      {pinned.length === 0 ? (
+        <p className="empty">Belum ada catatan yang di-pin. Di menu Catatan, klik ikon pin di catatan supaya muncul di sini.</p>
+      ) : (
+        <ul className="pin-list">
+          {pinned.map((n, i) => (
+            <li key={n.id}>
+              <button type="button" className={NOTE_TONES[i % NOTE_TONES.length]} onClick={() => openEdit(n)} aria-label={`Edit catatan ${n.title || 'tanpa judul'}`}>
+                <b className={n.title ? '' : 'untitled'}>{n.title || 'Tanpa judul'}</b>
+                {n.body && <span>{n.body}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {modal}
     </section>
   )
 }
@@ -290,7 +324,10 @@ export default function Dashboard() {
   return (
     <ScenePage big className="beranda" title={`Selamat ${part}, Fara!`} sub={sub}>
       <div className="bento">
-        <TasksTile />
+        <div className="b-left">
+          <TasksTile />
+          <PinnedNotesTile />
+        </div>
         <MoodTile />
         <PrayerTile />
         <ScheduleTile />
