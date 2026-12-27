@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Icon from '../../components/Icon'
 import { todayKey } from '../../lib/dates'
 import { useData } from '../../store/DataContext'
@@ -45,7 +46,8 @@ export default function PrayerReminder() {
   }, [settings.prayerCity])
 
   if (!banner) return null
-  return (
+  // Dipasang langsung di <body> supaya tidak tertutup taman (kanvas) di atas halaman.
+  return createPortal(
     <div role="alert" className="pop-in fixed inset-x-3 top-3 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-2xl border-2 border-lilac-line bg-lilac p-3 pl-4 shadow-lg shadow-ink/10">
       <span className="text-2xl" aria-hidden="true">🕌</span>
       <p className="min-w-0 flex-1">
@@ -55,6 +57,7 @@ export default function PrayerReminder() {
       <button type="button" className="icon-btn text-lilac-ink hover:bg-white/60" onClick={() => setBanner(null)} aria-label="Tutup pengingat">
         <Icon name="close" />
       </button>
-    </div>
+    </div>,
+    document.body,
   )
 }
